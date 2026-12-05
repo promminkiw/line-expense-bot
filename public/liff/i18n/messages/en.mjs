@@ -279,6 +279,7 @@ export default {
   'web.today.autoValue': 'Automatic value today {amount}',
   'web.today.useAuto': 'Use automatic value',
   'web.today.sheetTitle': 'Daily budget',
+  'web.today.amountLabel': 'Daily budget (baht)',
   'web.today.tapToSet': 'Tap to set the daily budget',
   'web.list.today': 'Today',
   'web.list.yesterday': 'Yesterday',

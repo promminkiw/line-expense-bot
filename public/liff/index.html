@@ -1031,6 +1031,30 @@
       </div>
     </form>
   </dialog>
+  <dialog id="daily-sheet" class="budget-sheet sheet" aria-labelledby="daily-title">
+    <form id="daily-form" novalidate>
+      <div class="budget-sheet-grab" aria-hidden="true"></div>
+      <div class="budget-sheet-head">
+        <div class="budget-sheet-heading">
+          <h2 id="daily-title" data-i18n="web.today.sheetTitle">งบต่อวัน</h2>
+        </div>
+        <button type="button" id="daily-cancel" class="dialog-close" aria-label="ปิด" data-i18n-attr="aria-label:web.common.close"><svg class="icon"
+            aria-hidden="true" focusable="false">
+            <use href="#icon-close"></use>
+          </svg></button>
+      </div>
+      <div class="budget-sheet-field">
+        <label for="daily-amount" class="budget-sheet-label" data-i18n="web.today.amountLabel">งบต่อวัน (บาท)</label>
+        <input id="daily-amount" class="daily-amount" type="text" inputmode="decimal" autocomplete="off" aria-describedby="daily-hint">
+      </div>
+      <p id="daily-hint" class="confirm-detail"></p>
+      <p id="daily-error" class="budget-sheet-error" role="alert" hidden></p>
+      <div class="budget-sheet-actions">
+        <button type="button" id="daily-auto" class="budget-remove" data-i18n="web.today.useAuto" hidden>ใช้ค่าอัตโนมัติ</button>
+        <button type="submit" id="daily-save" class="budget-cta" data-i18n="web.common.save">บันทึก</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="budget-remove-confirm" class="budget-confirm" aria-labelledby="budget-confirm-title">
     <h2 id="budget-confirm-title" data-i18n="web.budgets.confirm.title">เลิกตั้งงบ</h2>
     <div id="budget-confirm-body" class="budget-confirm-body"></div>

@@ -279,6 +279,7 @@ export default {
   'web.today.autoValue': 'ค่าอัตโนมัติวันนี้ {amount}',
   'web.today.useAuto': 'ใช้ค่าอัตโนมัติ',
   'web.today.sheetTitle': 'งบต่อวัน',
+  'web.today.amountLabel': 'งบต่อวัน (บาท)',
   'web.today.tapToSet': 'แตะเพื่อตั้งงบต่อวัน',
   'web.list.today': 'วันนี้',
   'web.list.yesterday': 'เมื่อวาน',

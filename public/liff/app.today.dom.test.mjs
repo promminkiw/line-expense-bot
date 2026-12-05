@@ -134,4 +134,151 @@ describe('LIFF today card', () => {
 
     expect(calls).toContain('GET /api/transactions');
   });
+
+  describe('daily budget sheet', () => {
+    const CUSTOM = { ...TODAY, source: 'custom', limit: 300, remaining: -20 };
+    const openSheet = async (today = TODAY) => {
+      await boot({ overrides: withToday(today) });
+      byId('today-card').click();
+    };
+    const patches = (calls) => calls.filter((call) => call === 'PATCH /api/settings');
+
+    it('opens the daily sheet from the card with the auto hint', async () => {
+      await openSheet();
+
+      expect(byId('daily-sheet').open).toBe(true);
+      expect(byId('daily-title').textContent).toBe('งบต่อวัน');
+      expect(byId('daily-hint').textContent).toBe(`ค่าอัตโนมัติวันนี้ ${b(500)}`);
+      expect(byId('daily-auto').hidden).toBe(true);
+      expect(byId('daily-amount').value).toBe('');
+    });
+
+    it('hides the hint when there is no auto limit', async () => {
+      await openSheet({ ...TODAY, autoLimit: null });
+
+      expect(byId('daily-hint').hidden).toBe(true);
+    });
+
+    it('saves a typed amount with commas', async () => {
+      await openSheet();
+      byId('daily-amount').value = '1,200';
+      const calls = routeFetch((method) => (method === 'PATCH' ? {} : undefined));
+
+      byId('daily-save').click();
+      await settle();
+
+      expect(calls).toContain('PATCH /api/settings');
+      expect(byId('daily-sheet').open).toBe(false);
+      expect(calls).toContain('GET /api/transactions');
+    });
+
+    it('sends the typed amount as a number', async () => {
+      await openSheet();
+      byId('daily-amount').value = '1,200';
+      const bodies = [];
+      const original = globalThis.fetch;
+      vi.stubGlobal('fetch', async (url, options = {}) => {
+        if (options.method === 'PATCH') bodies.push(JSON.parse(options.body));
+        return original(url, options);
+      });
+
+      byId('daily-save').click();
+      await settle();
+
+      expect(bodies).toEqual([{ dailyBudget: 1200 }]);
+    });
+
+    it('goes back to the automatic budget', async () => {
+      await openSheet(CUSTOM);
+      expect(byId('daily-amount').value).toBe('300');
+      expect(byId('daily-auto').hidden).toBe(false);
+      const bodies = [];
+      const original = globalThis.fetch;
+      vi.stubGlobal('fetch', async (url, options = {}) => {
+        if (options.method === 'PATCH') bodies.push(JSON.parse(options.body));
+        return original(url, options);
+      });
+
+      byId('daily-auto').click();
+      await settle();
+
+      expect(bodies).toEqual([{ dailyBudget: null }]);
+      expect(byId('daily-sheet').open).toBe(false);
+    });
+
+    it.each(['0', 'abc'])('rejects an invalid amount (%s) without calling the API', async (text) => {
+      await openSheet();
+      const calls = routeFetch(() => undefined);
+      byId('daily-amount').value = text;
+
+      byId('daily-save').click();
+      await settle();
+
+      expect(byId('daily-error').hidden).toBe(false);
+      expect(byId('daily-error').getAttribute('role')).toBe('alert');
+      expect(patches(calls)).toEqual([]);
+    });
+
+    it('shows the failure and keeps the sheet open when saving fails', async () => {
+      await openSheet();
+      byId('daily-amount').value = '800';
+      routeFetch((method) => (method === 'PATCH' ? { status: 500 } : undefined));
+
+      byId('daily-save').click();
+      await settle();
+
+      expect(byId('daily-error').hidden).toBe(false);
+      expect(byId('daily-sheet').open).toBe(true);
+      expect(byId('daily-amount').value).toBe('800');
+    });
+  });
+
+  describe('midnight reload', () => {
+    const AFTER_MIDNIGHT = new Date('2026-10-15T17:30:00Z');
+    const returnToPage = () => {
+      Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+    afterEach(() => {
+      delete document.visibilityState;
+    });
+
+    it('reloads the list after midnight when the page comes back', async () => {
+      await boot({ overrides: withToday(TODAY) });
+      const calls = routeFetch(() => undefined);
+      vi.setSystemTime(AFTER_MIDNIGHT);
+
+      returnToPage();
+      await settle();
+
+      expect(calls).toContain('GET /api/transactions');
+    });
+
+    it('does not reload when the day has not changed', async () => {
+      await boot({ overrides: withToday(TODAY) });
+      const calls = routeFetch(() => undefined);
+
+      returnToPage();
+      await settle();
+
+      expect(calls).toEqual([]);
+    });
+
+    it('waits for the open sheet to close before the midnight reload', async () => {
+      await boot({ overrides: withToday(TODAY) });
+      byId('today-card').click();
+      const calls = routeFetch(() => undefined);
+      vi.setSystemTime(AFTER_MIDNIGHT);
+
+      returnToPage();
+      await settle();
+      expect(calls).toEqual([]);
+
+      byId('daily-sheet').close();
+      byId('daily-sheet').dispatchEvent(new Event('close'));
+      await settle();
+
+      expect(calls).toContain('GET /api/transactions');
+    });
+  });
 });

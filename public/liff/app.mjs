@@ -57,6 +57,8 @@ import { createBudgetsPanel } from './budgets/budgets-panel.mjs';
 import { createBudgetsAllPanel } from './budgets/budgets-all-panel.mjs';
 import { createBudgetSheet } from './budgets/budget-sheet.mjs';
 import { renderDailyCard } from './budgets/daily-card.mjs';
+import { createDailySheet } from './budgets/daily-sheet.mjs';
+import { isTodayStale } from './budgets/daily-format.mjs';
 import { createBudgetBulkPanel } from './budgets/budget-bulk-panel.mjs';
 import { applyTranslations } from './i18n/dom.mjs';
 import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, languageFromTag, t } from './i18n/translate.mjs';
@@ -194,6 +196,15 @@ const els = {
   swipeHintDismiss: document.getElementById('swipe-hint-dismiss'),
   totals: document.getElementById('totals'),
   todayCard: document.getElementById('today-card'),
+  dailySheet: document.getElementById('daily-sheet'),
+  dailyForm: document.getElementById('daily-form'),
+  dailyTitle: document.getElementById('daily-title'),
+  dailyAmount: document.getElementById('daily-amount'),
+  dailyHint: document.getElementById('daily-hint'),
+  dailyError: document.getElementById('daily-error'),
+  dailySave: document.getElementById('daily-save'),
+  dailyAuto: document.getElementById('daily-auto'),
+  dailyCancel: document.getElementById('daily-cancel'),
   todaySpent: document.getElementById('today-spent'),
   todayStatus: document.getElementById('today-status'),
   todayBar: document.querySelector('#today-card .today-bar'),
@@ -405,6 +416,8 @@ let editing = null;
 let busy = false;
 let chartType = 'expense';
 let lastSummary = [];
+// ใช้เปิดแผ่นงบต่อวันและเช็กว่าข้ามเที่ยงคืนแล้วหรือยัง
+let lastToday = null;
 let lastTransactions = [];
 let lastTruncated = false;
 const SWIPE_HINT_KEY = 'swipe-hint-seen';
@@ -1158,6 +1171,7 @@ function render({ transactions, summary, truncated, today = null }, { animate = 
   els.totals.hidden = showToday;
   els.truncated.hidden = !truncated;
   lastSummary = summary;
+  lastToday = today ?? null;
   renderChart({ animate });
   clearList();
   // เข้าฉากแถวเฉพาะตอนโหลดเดือนใหม่ render หลังแก้ไขต้องไม่เล่นซ้ำ
@@ -1703,6 +1717,28 @@ async function saveBudget({ row, amount, month }) {
   return { ok: true };
 }
 
+// บันทึกงบต่อวันผ่าน settings; null = กลับไปใช้ค่าอัตโนมัติ
+async function saveDailyBudget(dailyBudget) {
+  try {
+    await api.updateSettings({ dailyBudget });
+  } catch (err) {
+    return { ok: false, status: err instanceof ApiError ? err.status : undefined };
+  }
+  return { ok: true };
+}
+
+const dailySheet = createDailySheet({
+  els: {
+    dialog: els.dailySheet, form: els.dailyForm, title: els.dailyTitle, amount: els.dailyAmount, hint: els.dailyHint,
+    error: els.dailyError, save: els.dailySave, auto: els.dailyAuto, cancel: els.dailyCancel,
+  },
+  onSave: saveDailyBudget,
+  onSaved: () => loadMonth(),
+});
+els.todayCard.addEventListener('click', () => {
+  if (lastToday) dailySheet.open(lastToday);
+});
+
 const budgetSheet = createBudgetSheet({
   doc: document,
   els: {
@@ -2127,11 +2163,21 @@ function leaveSubPage() {
   return true;
 }
 
+// เทสต์โหลดโมดูลซ้ำบน document เดียวกัน รอบเก่าที่ช่องเดือนหลุดจาก DOM แล้วต้องไม่ทำอะไร
+// รอปิดแผ่นแก้ไขและหน้าย่อยก่อน ไม่งั้นงบหรือรายการที่กำลังแก้อาจบันทึกผิดเดือน
+function canReloadNow() {
+  return Boolean(api) && els.month.isConnected && !activeSubPage
+    && !document.getElementById('app').classList.contains('bills-page') && !document.querySelector('dialog[open]');
+}
+
+// ข้ามเที่ยงคืนในเดือนเดิม การ์ดวันนี้ค้างเป็นของเมื่อวาน จึงโหลดใหม่ (ข้ามเดือนให้ monthRollover จัดการ)
+function checkDayRollover() {
+  if (monthRollover.check()) return;
+  if (canReloadNow() && isTodayStale(lastToday, new Date())) void loadMonth();
+}
+
 const monthRollover = createMonthRollover({
-  // เทสต์โหลดโมดูลซ้ำบน document เดียวกัน รอบเก่าที่ช่องเดือนหลุดจาก DOM แล้วต้องไม่ทำอะไร
-  // รอปิดแผ่นแก้ไขและหน้าย่อยก่อน ไม่งั้นงบหรือรายการที่กำลังแก้อาจบันทึกผิดเดือน
-  canSwitch: () => Boolean(api) && els.month.isConnected && !activeSubPage
-    && !document.getElementById('app').classList.contains('bills-page') && !document.querySelector('dialog[open]'),
+  canSwitch: canReloadNow,
   onRollover: (month) => {
     els.month.value = month;
     void loadMonth({ reset: true });
@@ -2139,11 +2185,11 @@ const monthRollover = createMonthRollover({
 });
 
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') monthRollover.check();
+  if (document.visibilityState === 'visible') checkDayRollover();
 });
 // event close ของ dialog ไม่ bubble จึงต้องฟังแบบ capture
 document.addEventListener('close', () => {
-  monthRollover.check();
+  checkDayRollover();
   flushLanguageReload();
 }, true);
 

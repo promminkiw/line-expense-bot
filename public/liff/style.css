@@ -790,6 +790,10 @@ dialog.budget-confirm h2 { margin: 0; text-align: center; font-size: 20px; font-
 .budget-sheet-field { margin-top: 14px; }
 .budget-sheet-field .budget-sheet-label { margin-top: 0; }
 .budget-stepper input { margin-top: 0; }
+.daily-amount { display: block; width: 100%; min-height: 52px; margin-top: 6px; box-sizing: border-box; padding: 0 12px; border: 2px solid var(--primary); border-radius: 16px; background: var(--surface); font: inherit; font-size: 26px; font-weight: 800; text-align: center; color: var(--text); font-variant-numeric: tabular-nums; }
+.daily-amount[aria-invalid="true"] { border-color: var(--danger); }
+#daily-sheet { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+#daily-auto[hidden] { display: none; }
 /* หน้าแก้งบหลายหมวด: ไม่มีกราฟแท่ง แถวที่แก้มีเส้นน้ำเงินด้านซ้าย */
 .budget-all-status { margin: 8px 20px 0; font-size: 13px; font-weight: 700; color: var(--income-text); }
 .budget-all-status:empty { display: none; }
