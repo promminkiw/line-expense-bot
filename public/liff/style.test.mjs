@@ -673,3 +673,19 @@ describe('style.css today card', () => {
     expect(declarations('.today-card.ok .today-right-value')).toContain('var(--income-text)');
   });
 });
+
+describe('style.css today card layout', () => {
+  it('draws the limit line inside the bar even at 100%', () => {
+    expect(declarations('.today-limit')).toMatch(/transform:\s*translateX\(-100%\)/);
+  });
+
+  it('lays out segments without gap so percentages line up with the limit', () => {
+    expect(declarations('.today-segs')).not.toMatch(/gap:/);
+    expect(declarations('.today-seg')).toMatch(/flex-shrink:\s*0/);
+  });
+
+  it('shrinks the spent figure with its length', () => {
+    expect(declarations('.today-spent')).toMatch(/font-size:\s*clamp\(.*var\(--amount-chars/);
+    expect(declarations('.today-left')).toMatch(/container-type:\s*inline-size/);
+  });
+});

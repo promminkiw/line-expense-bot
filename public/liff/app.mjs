@@ -1557,8 +1557,12 @@ async function ensureWallets() {
   return walletsPanel.isLoaded();
 }
 
-async function openEditor(item) {
+// จุดที่เปิด editor มา ใช้เลือกที่คืน focus หลังบันทึกหรือลบ ('today' = แถวในการ์ดวันนี้)
+let editorOrigin = 'list';
+
+async function openEditor(item, origin = 'list') {
   editing = item;
+  editorOrigin = origin;
   els.amount.value = String(item.amount);
   els.date.value = item.occurredOn;
   els.note.value = item.note || '';
@@ -1606,6 +1610,17 @@ function setBusy(isBusy, kind) {
   }
 }
 
+// คืน focus หลังโหลดเดือนใหม่ ถ้าเปิดจากการ์ดวันนี้ให้กลับไปที่การ์ด ไม่งั้นหน้าจะเลื่อนหนีไปที่รายการด้านล่าง
+async function reloadAndRestoreFocus(focusId, kind) {
+  const fromToday = editorOrigin === 'today';
+  pendingListFocus = fromToday ? null : { id: focusId };
+  await loadMonth();
+  pendingListFocus = null;
+  if (!fromToday) return;
+  const row = kind === 'delete' ? null : [...els.todayItems.querySelectorAll('.today-item')].find((candidate) => candidate.dataset.id === focusId);
+  (row || els.todayHead).focus();
+}
+
 async function runEdit(action, kind) {
   if (busy) return;
   // แก้แล้วกลับไปที่แถวเดิม ลบแล้วไปแถวข้างเคียง
@@ -1623,9 +1638,7 @@ async function runEdit(action, kind) {
   if (!failure) {
     if (kind === 'delete') undoBar.hide();
     els.editor.close();
-    pendingListFocus = { id: focusId };
-    await loadMonth();
-    pendingListFocus = null;
+    await reloadAndRestoreFocus(focusId, kind);
     profileStale = true;
     void loadProfile();
     void walletsPanel.load();
@@ -1634,9 +1647,7 @@ async function runEdit(action, kind) {
   if (failure.closeAndReload) {
     if (kind === 'delete') undoBar.hide();
     els.editor.close();
-    pendingListFocus = { id: focusId };
-    await loadMonth();
-    pendingListFocus = null;
+    await reloadAndRestoreFocus(focusId, kind);
     profileStale = true;
     void loadProfile();
     void walletsPanel.load();
@@ -1777,10 +1788,13 @@ els.todayItems.addEventListener('click', (event) => {
   const button = event.target.closest('.today-item');
   if (!button) return;
   const item = lastTransactions.find((transaction) => transaction.id === button.dataset.id);
-  if (item) void openEditor(item);
+  if (item) void openEditor(item, 'today');
 });
 els.todayMore.addEventListener('click', () => {
-  const row = [...els.list.querySelectorAll('.row')].find((candidate) => candidate.dataset.id === els.todayMore.dataset.firstHidden);
+  // ตัวแรกที่ซ่อนอาจถูกตัวกรองซ่อนในรายการด้านล่างด้วย จึงหาตัวแรกที่แถวยังอยู่จริง
+  const hiddenIds = JSON.parse(els.todayMore.dataset.hiddenIds || '[]');
+  const rows = [...els.list.querySelectorAll('.row')];
+  const row = hiddenIds.map((id) => rows.find((candidate) => candidate.dataset.id === id)).find(Boolean);
   if (row) {
     // เลื่อนไปแถวแรกที่การ์ดซ่อนไว้ เพื่อให้ผู้ใช้ไล่ต่อจากตรงนั้นได้ทันที
     row.scrollIntoView?.({ block: 'center' });
@@ -1788,8 +1802,11 @@ els.todayMore.addEventListener('click', () => {
     return;
   }
   // ตัวกรองซ่อนแถววันนี้ในรายการด้านล่าง ไม่มีที่ให้เลื่อนไป จึงขยายในการ์ดแทน
+  const shownBefore = els.todayItems.querySelectorAll('.today-item').length;
   todayExpanded = true;
   rerenderToday();
+  // ปุ่ม "ดูอีก" ถูกซ่อนไปแล้ว ถ้าไม่ย้าย focus จะตกไปที่ body
+  (els.todayItems.querySelectorAll('.today-item')[shownBefore] || els.todayHead).focus();
 });
 
 const budgetSheet = createBudgetSheet({

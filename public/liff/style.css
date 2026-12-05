@@ -265,10 +265,11 @@ html:lang(en) .stat-cards .stat.balance .stat-label::before { content: "Quick ch
 .today-card[hidden], .today-bar[hidden], .today-foot[hidden], .today-action[hidden], .today-note[hidden], .today-empty[hidden], .today-more[hidden], .today-right[hidden], .today-limit[hidden], .month-boxes[hidden] { display: none; }
 .today-card.over { background: var(--danger-soft); border-color: var(--danger); }
 .today-head { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; row-gap: 6px; align-items: end; width: 100%; min-height: 44px; padding: 8px 0 0; font: inherit; text-align: left; color: inherit; background: none; border: 0; cursor: pointer; }
-.today-left { display: flex; flex-direction: column; min-width: 0; }
+.today-left { display: flex; flex-direction: column; min-width: 0; container-type: inline-size; }
 .today-label, .today-right-label { font-size: 14px; color: var(--muted); }
 .today-amount { display: flex; align-items: baseline; gap: 4px; }
-.today-spent { font-size: 36px; font-weight: 800; line-height: 1.15; color: var(--text); }
+/* ย่อตามความยาวยอด (--amount-chars จาก app.mjs) เหมือน .stat-value เพื่อไม่ให้ยอดยาวล้นการ์ดบนจอ 360-390px; หัก 28px ไว้ให้คำว่า บาท */
+.today-spent { font-size: clamp(22px, min(36px, calc((100cqw - 28px) / (var(--amount-chars, 6) * 0.56))), 36px); font-weight: 800; line-height: 1.15; color: var(--text); white-space: nowrap; }
 .today-unit { font-size: 14px; color: var(--muted); }
 html:lang(en) .today-unit { display: none; }
 .today-right { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
@@ -276,9 +277,11 @@ html:lang(en) .today-unit { display: none; }
 .today-card.ok .today-right-value { color: var(--income-text); }
 .today-card.over .today-right-label, .today-card.over .today-right-value { color: var(--danger-text); }
 .today-bar { position: relative; grid-column: 1 / -1; display: block; height: 14px; background: var(--track); border-radius: var(--radius-pill); overflow: hidden; }
-.today-segs { display: flex; height: 100%; gap: 2px; }
-.today-seg { display: block; height: 100%; min-width: 2px; }
-.today-limit { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--text); }
+/* ไม่ใช้ gap เพราะความกว้างเป็น % ของแถบ ช่องว่างจะดันให้เส้นงบเยื้องกับขอบช่วง ใช้เส้นคั่นแบบ box-shadow ที่ไม่กินพื้นที่แทน */
+.today-segs { display: flex; height: 100%; }
+.today-seg { display: block; flex-shrink: 0; height: 100%; min-width: 2px; box-shadow: inset -2px 0 0 var(--track); }
+/* เลื่อนเส้นเข้าซ้าย 100% ของความกว้างตัวเอง ไม่งั้นที่งบ 100% เส้นจะอยู่นอกแถบที่ overflow:hidden จนมองไม่เห็น */
+.today-limit { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--text); transform: translateX(-100%); }
 .today-foot { grid-column: 1 / -1; display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 13px; color: var(--muted); }
 .today-pencil { flex: none; }
 .today-note { margin: 4px 0 0; font-size: 14px; color: var(--muted); }

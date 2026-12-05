@@ -154,6 +154,69 @@ describe('LIFF today card', () => {
       expect(byId('today-card').querySelectorAll('.today-item')).toHaveLength(5);
       expect(byId('today-more').hidden).toBe(true);
     });
+
+    it('moves focus to the first newly shown card row after expanding', async () => {
+      await boot({ overrides: withTx(TODAY, FIVE) });
+      byId('search').value = 'zzzz-no-match';
+      byId('search').dispatchEvent(new Event('input'));
+      await settle();
+
+      byId('today-more').click();
+
+      expect(document.activeElement).toBe(byId('today-card').querySelectorAll('.today-item')[3]);
+    });
+
+    it('keeps the arrow out of the more label for screen readers', async () => {
+      await boot({ overrides: withTx(TODAY, FIVE) });
+
+      const arrow = byId('today-more').querySelector('span[aria-hidden="true"]');
+      expect(arrow.textContent).toBe('›');
+    });
+
+    it('scrolls to the first hidden row that still exists in the list', async () => {
+      await boot({ overrides: withTx(TODAY, FIVE) });
+      document.querySelector('#list .row[data-id="t4"]').remove();
+      const target = document.querySelector('#list .row[data-id="t5"]');
+      target.scrollIntoView = vi.fn();
+
+      byId('today-more').click();
+
+      expect(document.activeElement).toBe(target.querySelector('.row-button'));
+      expect(byId('today-card').querySelectorAll('.today-item')).toHaveLength(3);
+    });
+
+    it('returns focus to the edited card row after saving from the card', async () => {
+      await boot({ overrides: withTx(TODAY, THREE) });
+      byId('today-card').querySelector('.today-item[data-id="t1"]').click();
+      await settle();
+      routeFetch((method, path) => {
+        if (method === 'PATCH') return {};
+        if (method === 'GET' && path === '/api/transactions') return { ...RESPONSES['/api/transactions'], summary: SUMMARY, transactions: THREE, today: TODAY };
+        return undefined;
+      });
+
+      byId('edit-form').dispatchEvent(new Event('submit', { cancelable: true }));
+      await settle();
+
+      expect(document.activeElement).toBe(byId('today-card').querySelector('.today-item[data-id="t1"]'));
+    });
+
+    it('returns focus to the card head after deleting from the card', async () => {
+      await boot({ overrides: withTx(TODAY, THREE) });
+      byId('today-card').querySelector('.today-item[data-id="t1"]').click();
+      await settle();
+      routeFetch((method, path) => {
+        if (method === 'DELETE') return {};
+        if (method === 'GET' && path === '/api/transactions') return { ...RESPONSES['/api/transactions'], summary: SUMMARY, transactions: THREE.slice(1), today: TODAY };
+        return undefined;
+      });
+
+      byId('delete-button').click();
+      byId('confirm-ok').click();
+      await settle();
+
+      expect(document.activeElement).toBe(byId('today-head'));
+    });
   });
 
   it('keeps the month totals card when today is null', async () => {

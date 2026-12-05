@@ -80,8 +80,17 @@ export function renderDailyCard({ doc = document, els, today, summary, transacti
   els.empty.textContent = items.emptyText ?? '';
   const showMore = !expanded && items.moreCount > 0;
   els.more.hidden = !showMore;
-  els.more.textContent = showMore ? `${t(lang, 'web.today.more', { count: items.moreCount })} ›` : '';
-  els.more.dataset.firstHidden = items.hiddenIds[0] ?? '';
+  // ลูกศรเป็นแค่ตัวตกแต่ง ซ่อนจาก screen reader ไม่ให้อ่านเป็นสัญลักษณ์
+  if (showMore) {
+    const arrow = doc.createElement('span');
+    arrow.setAttribute('aria-hidden', 'true');
+    arrow.textContent = '›';
+    els.more.replaceChildren(`${t(lang, 'web.today.more', { count: items.moreCount })} `, arrow);
+  } else {
+    els.more.textContent = '';
+  }
+  // เก็บ id ที่ถูกซ่อนทั้งหมด เพราะตัวแรกอาจไม่อยู่ในรายการด้านล่าง (ถูกตัวกรองซ่อน)
+  els.more.dataset.hiddenIds = JSON.stringify(items.hiddenIds ?? []);
 
   els.action.hidden = !view.actionText;
   els.action.textContent = view.actionText ?? '';
