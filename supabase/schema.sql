@@ -5,6 +5,7 @@ create table public.users (
   line_user_id text not null unique,
   display_name text,
   language text check (language in ('th', 'en')),
+  daily_budget numeric(12, 2) constraint users_daily_budget_check check (daily_budget is null or daily_budget > 0),
   created_at timestamptz not null default now()
 );
 
