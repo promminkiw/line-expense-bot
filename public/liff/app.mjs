@@ -56,6 +56,7 @@ import { revealError } from './ui/reveal.mjs';
 import { createBudgetsPanel } from './budgets/budgets-panel.mjs';
 import { createBudgetsAllPanel } from './budgets/budgets-all-panel.mjs';
 import { createBudgetSheet } from './budgets/budget-sheet.mjs';
+import { renderDailyCard } from './budgets/daily-card.mjs';
 import { createBudgetBulkPanel } from './budgets/budget-bulk-panel.mjs';
 import { applyTranslations } from './i18n/dom.mjs';
 import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, languageFromTag, t } from './i18n/translate.mjs';
@@ -192,6 +193,14 @@ const els = {
   swipeHint: document.getElementById('swipe-hint'),
   swipeHintDismiss: document.getElementById('swipe-hint-dismiss'),
   totals: document.getElementById('totals'),
+  todayCard: document.getElementById('today-card'),
+  todaySpent: document.getElementById('today-spent'),
+  todayStatus: document.getElementById('today-status'),
+  todayBar: document.querySelector('#today-card .today-bar'),
+  todayBarFill: document.querySelector('#today-card .today-bar-fill'),
+  todayFoot: document.getElementById('today-foot'),
+  todayAction: document.getElementById('today-action'),
+  monthLine: document.getElementById('month-line'),
   statIncome: document.getElementById('stat-income'),
   statExpense: document.getElementById('stat-expense'),
   statBalance: document.getElementById('stat-balance'),
@@ -1120,7 +1129,7 @@ function renderChart({ animate = false } = {}) {
 // กล่องครึ่งการ์ดที่จอ 390px ใส่ตัวอักษรขนาด 15px ได้ราว 12 ตัว ยาวกว่านี้ต้องเรียงแนวตั้ง
 const SIDE_BY_SIDE_MAX_CHARS = 12;
 
-function render({ transactions, summary, truncated }, { animate = false } = {}) {
+function render({ transactions, summary, truncated, today = null }, { animate = false } = {}) {
   if (loadError) {
     loadError = null;
     setBanner('');
@@ -1135,7 +1144,18 @@ function render({ transactions, summary, truncated }, { animate = false } = {}) 
   const balance = Math.round((sum.income - sum.expense) * 100) / 100;
   showAmount(els.statBalance, balance);
   els.statBalance.classList.toggle('negative', balance < 0);
-  els.totals.hidden = false;
+  // การ์ดวันนี้แทนที่การ์ดยอดรวมเดือนเมื่อมี today (เดือนปัจจุบันเท่านั้น)
+  const showToday = renderDailyCard({
+    els: {
+      card: els.todayCard, status: els.todayStatus, bar: els.todayBar, barFill: els.todayBarFill,
+      foot: els.todayFoot, action: els.todayAction, monthLine: els.monthLine,
+    },
+    today,
+    summary,
+    lang: getLang(),
+  });
+  if (showToday) showAmount(els.todaySpent, today.spent);
+  els.totals.hidden = showToday;
   els.truncated.hidden = !truncated;
   lastSummary = summary;
   renderChart({ animate });
@@ -1422,7 +1442,7 @@ function updateMonthContext() {
 
 // ไม่ throw เพื่อให้ทุกจุดเรียกใช้แล้วข้อผิดพลาดขึ้นที่ banner เสมอ
 // reload หลังแก้/ลบไม่ล้างรายการ เพื่อไม่ให้หน้าเด้งกลับไปบนสุด
-async function loadMonth({ reset = false } = {}) {
+async function loadMonth({ reset = false, focusCategoryId = null } = {}) {
   const month = els.month.value;
   updateMonthContext();
   if (reset) {
@@ -1433,6 +1453,8 @@ async function loadMonth({ reset = false } = {}) {
     clearList(createSkeletonRows(document, 6, 'row'));
     els.listHeadSkeleton.hidden = false;
     els.totals.hidden = true;
+    els.todayCard.hidden = true;
+    els.monthLine.hidden = true;
     els.truncated.hidden = true;
     els.filters.hidden = true;
     els.swipeHint.hidden = true;
@@ -1459,7 +1481,7 @@ async function loadMonth({ reset = false } = {}) {
     setStatus(t(getLang(), 'web.common.loading'), { loading: true });
   }
   // โหลดงบพร้อมกันเพราะยอดใช้ในงบเปลี่ยนตามรายการที่แก้/ลบด้วย
-  const budgetsLoaded = loadBudgets();
+  const budgetsLoaded = loadBudgets({ focusCategoryId });
   const trendLoaded = loadTrend({ animate: reset });
   try {
     const data = await api.listTransactions(month);
@@ -1694,7 +1716,8 @@ const budgetSheet = createBudgetSheet({
   badgeFor,
   getMonth: () => els.month.value,
   onSubmit: saveBudget,
-  onSaved: ({ row }) => loadBudgets({ focusCategoryId: row.categoryId }),
+  // งบเปลี่ยนสูตรงบอัตโนมัติของวันนี้ จึงต้องโหลดการ์ดวันนี้ใหม่ด้วย
+  onSaved: ({ row }) => loadMonth({ focusCategoryId: row.categoryId }),
 });
 
 function openBudgetEditor(row) {
@@ -2156,7 +2179,7 @@ const budgetBulkPanel = createBudgetBulkPanel({
     resultClose: els.budgetBulkResultClose,
   },
   setBudget: (categoryId, body) => api.setBudget(categoryId, body),
-  onSaved: () => loadBudgets(),
+  onSaved: () => loadMonth(),
   onDone: ({ savedCount }) => {
     backFromSubPage();
     budgetsAllPanel.setSuccess(t(getLang(), `web.budget.bulkSaved.${savedCount === 1 ? 'one' : 'other'}`, { count: savedCount }));

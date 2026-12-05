@@ -262,6 +262,15 @@
     </div>
     <div id="panel-list" class="panel">
       <ul id="list-head-skeleton" class="skeleton-list skeleton-padded" aria-hidden="true" hidden></ul>
+      <button type="button" id="today-card" class="today-card" hidden>
+        <span class="today-label" data-i18n="web.today.spent">วันนี้ใช้ไป</span>
+        <span id="today-spent" class="today-spent"></span>
+        <span id="today-status" class="today-status"></span>
+        <span class="today-bar" aria-hidden="true"><span class="today-bar-fill"></span></span>
+        <span id="today-foot" class="today-foot" hidden></span>
+        <span id="today-action" class="today-action" hidden></span>
+      </button>
+      <p id="month-line" class="month-line" hidden></p>
       <div id="totals" class="stat-cards" hidden>
         <div class="stat balance"><span class="stat-label" data-i18n="web.list.balance">คงเหลือ</span><span id="stat-balance"
             class="stat-value"></span><span class="stat-note"><span data-i18n="web.list.balanceNote">รายรับหักรายจ่าย</span> <span class="nowrap"
