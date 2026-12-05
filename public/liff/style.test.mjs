@@ -668,8 +668,8 @@ describe('style.css list day card details', () => {
 
 describe('style.css today card', () => {
   // สถานะเริ่มต้นต้องเป็นสีกลาง ไม่งั้น "งบเดือนนี้หมดแล้ว" จะเขียวเหมือนวันที่ยังเหลืองบ
-  it('colours the status green only when the card is ok', () => {
-    expect(declarations('.today-status')).toContain('var(--text)');
-    expect(declarations('.today-card.ok .today-status')).toContain('var(--income-text)');
+  it('colours the right figure green only when the card is ok', () => {
+    expect(declarations('.today-right-value')).toContain('var(--text)');
+    expect(declarations('.today-card.ok .today-right-value')).toContain('var(--income-text)');
   });
 });

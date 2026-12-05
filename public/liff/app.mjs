@@ -58,7 +58,7 @@ import { createBudgetsAllPanel } from './budgets/budgets-all-panel.mjs';
 import { createBudgetSheet } from './budgets/budget-sheet.mjs';
 import { renderDailyCard } from './budgets/daily-card.mjs';
 import { createDailySheet } from './budgets/daily-sheet.mjs';
-import { isTodayStale } from './budgets/daily-format.mjs';
+import { isTodayStale, plainAmount } from './budgets/daily-format.mjs';
 import { createBudgetBulkPanel } from './budgets/budget-bulk-panel.mjs';
 import { applyTranslations } from './i18n/dom.mjs';
 import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, languageFromTag, t } from './i18n/translate.mjs';
@@ -206,12 +206,23 @@ const els = {
   dailyAuto: document.getElementById('daily-auto'),
   dailyCancel: document.getElementById('daily-cancel'),
   todaySpent: document.getElementById('today-spent'),
-  todayStatus: document.getElementById('today-status'),
+  todayHead: document.getElementById('today-head'),
+  todayRight: document.getElementById('today-right'),
+  todayRightLabel: document.getElementById('today-right-label'),
+  todayRightValue: document.getElementById('today-right-value'),
   todayBar: document.querySelector('#today-card .today-bar'),
-  todayBarFill: document.querySelector('#today-card .today-bar-fill'),
+  todaySegs: document.getElementById('today-segs'),
+  todayLimit: document.getElementById('today-limit'),
   todayFoot: document.getElementById('today-foot'),
+  todayFootText: document.getElementById('today-foot-text'),
+  todayNote: document.getElementById('today-note'),
+  todayItems: document.getElementById('today-items'),
+  todayEmpty: document.getElementById('today-empty'),
+  todayMore: document.getElementById('today-more'),
   todayAction: document.getElementById('today-action'),
   monthLine: document.getElementById('month-line'),
+  monthIncome: document.getElementById('month-income'),
+  monthExpense: document.getElementById('month-expense'),
   statIncome: document.getElementById('stat-income'),
   statExpense: document.getElementById('stat-expense'),
   statBalance: document.getElementById('stat-balance'),
@@ -419,6 +430,7 @@ let lastSummary = [];
 // ใช้เปิดแผ่นงบต่อวันและเช็กว่าข้ามเที่ยงคืนแล้วหรือยัง
 let lastToday = null;
 let lastTransactions = [];
+let todayExpanded = false;
 let lastTruncated = false;
 const SWIPE_HINT_KEY = 'swipe-hint-seen';
 // ตำแหน่งเลื่อนต่อแท็บ ล้างเมื่อโหลดเดือนใหม่หรือลองใหม่ เพราะเนื้อหาเปลี่ยนแล้ว
@@ -729,18 +741,18 @@ els.status.textContent = t(getLang(), 'web.common.loading');
 
 // เก็บค่าเดิมและตัวยกเลิกของแต่ละช่อง เพื่อนับต่อจากค่าเดิมและไม่ให้แอนิเมชันซ้อนกัน
 const shownAmounts = new Map();
-function showAmount(el, value) {
+function showAmount(el, value, format = formatBaht) {
   const previous = shownAmounts.get(el);
   if (previous) previous.cancel();
   const from = previous ? previous.value : 0;
   // ใช้ความยาวของยอดสุดท้ายย่อตัวอักษร ไม่งั้นขนาดเปลี่ยนไปมาระหว่าง count-up
-  el.style.setProperty('--amount-chars', formatBaht(value).length);
+  el.style.setProperty('--amount-chars', format(value).length);
   const cancel = animateNumber({
     win: window,
     from,
     to: value,
     onFrame: (current) => {
-      el.textContent = formatBaht(Math.round(current * 100) / 100);
+      el.textContent = format(Math.round(current * 100) / 100);
     },
   });
   shownAmounts.set(el, { value, cancel });
@@ -1142,6 +1154,33 @@ function renderChart({ animate = false } = {}) {
 // กล่องครึ่งการ์ดที่จอ 390px ใส่ตัวอักษรขนาด 15px ได้ราว 12 ตัว ยาวกว่านี้ต้องเรียงแนวตั้ง
 const SIDE_BY_SIDE_MAX_CHARS = 12;
 
+function drawTodayCard({ today, summary, transactions }) {
+  const shown = renderDailyCard({
+    doc: document,
+    els: {
+      card: els.todayCard, head: els.todayHead, right: els.todayRight, rightLabel: els.todayRightLabel,
+      rightValue: els.todayRightValue, bar: els.todayBar, segs: els.todaySegs, limit: els.todayLimit,
+      foot: els.todayFoot, footText: els.todayFootText, note: els.todayNote, items: els.todayItems,
+      empty: els.todayEmpty, more: els.todayMore, action: els.todayAction, monthLine: els.monthLine,
+      monthIncome: els.monthIncome, monthExpense: els.monthExpense,
+    },
+    today,
+    summary,
+    transactions,
+    lang: getLang(),
+    badgeFor,
+    expanded: todayExpanded,
+  });
+  // หน่วย "บาท" เป็นตัวเล็กข้างยอดใหญ่ จึงวาดเฉพาะตัวเลข
+  if (shown) showAmount(els.todaySpent, today.spent, (value) => plainAmount(value, getLang()));
+  return shown;
+}
+
+// วาดการ์ดซ้ำจากข้อมูลล่าสุดโดยไม่โหลดใหม่ (ใช้ตอนกดขยายรายการ)
+function rerenderToday() {
+  if (lastToday) drawTodayCard({ today: lastToday, summary: lastSummary, transactions: lastTransactions });
+}
+
 function render({ transactions, summary, truncated, today = null }, { animate = false } = {}) {
   if (loadError) {
     loadError = null;
@@ -1158,16 +1197,9 @@ function render({ transactions, summary, truncated, today = null }, { animate = 
   showAmount(els.statBalance, balance);
   els.statBalance.classList.toggle('negative', balance < 0);
   // การ์ดวันนี้แทนที่การ์ดยอดรวมเดือนเมื่อมี today (เดือนปัจจุบันเท่านั้น)
-  const showToday = renderDailyCard({
-    els: {
-      card: els.todayCard, status: els.todayStatus, bar: els.todayBar, barFill: els.todayBarFill,
-      foot: els.todayFoot, action: els.todayAction, monthLine: els.monthLine,
-    },
-    today,
-    summary,
-    lang: getLang(),
-  });
-  if (showToday) showAmount(els.todaySpent, today.spent);
+  // ขยายรายการที่กดไว้ต้องรีเซ็ตทุกครั้งที่ข้อมูลใหม่มา
+  todayExpanded = false;
+  const showToday = drawTodayCard({ today, summary, transactions });
   els.totals.hidden = showToday;
   els.truncated.hidden = !truncated;
   lastSummary = summary;
@@ -1735,8 +1767,29 @@ const dailySheet = createDailySheet({
   onSave: saveDailyBudget,
   onSaved: () => loadMonth(),
 });
-els.todayCard.addEventListener('click', () => {
-  if (lastToday) dailySheet.open(lastToday);
+// ส่วนหัวกับปุ่มตั้งงบเป็นปุ่มคนละตัวในการ์ดเดียวกัน (ห้ามปุ่มซ้อนปุ่ม) จึงฟังแยก
+for (const trigger of [els.todayHead, els.todayAction]) {
+  trigger.addEventListener('click', () => {
+    if (lastToday) dailySheet.open(lastToday);
+  });
+}
+els.todayItems.addEventListener('click', (event) => {
+  const button = event.target.closest('.today-item');
+  if (!button) return;
+  const item = lastTransactions.find((transaction) => transaction.id === button.dataset.id);
+  if (item) void openEditor(item);
+});
+els.todayMore.addEventListener('click', () => {
+  const row = [...els.list.querySelectorAll('.row')].find((candidate) => candidate.dataset.id === els.todayMore.dataset.firstHidden);
+  if (row) {
+    // เลื่อนไปแถวแรกที่การ์ดซ่อนไว้ เพื่อให้ผู้ใช้ไล่ต่อจากตรงนั้นได้ทันที
+    row.scrollIntoView?.({ block: 'center' });
+    row.querySelector('.row-button').focus();
+    return;
+  }
+  // ตัวกรองซ่อนแถววันนี้ในรายการด้านล่าง ไม่มีที่ให้เลื่อนไป จึงขยายในการ์ดแทน
+  todayExpanded = true;
+  rerenderToday();
 });
 
 const budgetSheet = createBudgetSheet({

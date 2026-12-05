@@ -3,7 +3,7 @@ import { currentDate, formatBaht, summaryTotals } from '../format.mjs';
 import { displayCategoryName } from '../i18n/names.mjs';
 import { formatNumber } from './budgets-format.mjs';
 
-function plainAmount(value, lang) {
+export function plainAmount(value, lang) {
   return lang === 'th' ? formatNumber(value) : formatBaht(value, lang);
 }
 
@@ -94,7 +94,8 @@ export function dailyCardView(today, summary, lang) {
 const MAX_ROWS = 3;
 const COLOR_COUNT = 6;
 
-export function todayItemsView(transactions, today, lang) {
+// maxRows ใช้ตอนผู้ใช้กดขยายรายการในการ์ด
+export function todayItemsView(transactions, today, lang, maxRows = MAX_ROWS) {
   // ต้องเช็ก type ด้วย เพราะหมวดรายรับอาจชื่อซ้ำกับหมวดรายจ่ายที่นับงบ
   const todays = transactions.filter((tx) => tx.type === 'expense' && tx.occurredOn === today.date);
   const isCounted = (tx) => today.countedCategories == null || today.countedCategories.includes(tx.categoryName);
@@ -116,7 +117,7 @@ export function todayItemsView(transactions, today, lang) {
     limitPct = scale > 0 ? (today.limit / scale) * 100 : 100;
   }
 
-  const rows = todays.slice(0, MAX_ROWS).map((tx) => {
+  const rows = todays.slice(0, maxRows).map((tx) => {
     const categoryName = displayCategoryName(lang, tx.type, tx.categoryName);
     return {
       id: tx.id,
@@ -127,7 +128,7 @@ export function todayItemsView(transactions, today, lang) {
       counted: colorById.has(tx.id),
     };
   });
-  const hidden = todays.slice(MAX_ROWS);
+  const hidden = todays.slice(maxRows);
 
   return {
     segments,

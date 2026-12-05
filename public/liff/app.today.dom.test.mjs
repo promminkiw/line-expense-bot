@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { RESPONSES, settle, boot, byId, clickTab, deleteFirstRow, routeFetch, cleanupGlobals } from './dom-harness.mjs';
+import { RESPONSES, TRANSACTIONS, settle, boot, byId, clickTab, deleteFirstRow, routeFetch, cleanupGlobals } from './dom-harness.mjs';
 import { dailyCardView } from './budgets/daily-format.mjs';
 import { formatBaht } from './format.mjs';
 
@@ -17,7 +17,16 @@ const TODAY = {
   autoLimit: 500,
   daysLeft: 10,
   monthOver: null,
+  countedCategories: null,
 };
+const tx = (id, amount, note, categoryId = 'c-food', categoryName = 'อาหาร') => ({
+  id, type: 'expense', amount, note, occurredOn: '2026-10-15', categoryId, categoryName,
+});
+const THREE = [tx('t1', 140, 'ข้าวมันไก่'), tx('t2', 60, 'ลาเต้'), tx('t3', 120, 'แท็กซี่', 'c-trip', 'เดินทาง')];
+const withTx = (today, transactions, extra = {}) => ({
+  '/api/transactions': { ...RESPONSES['/api/transactions'], summary: SUMMARY, transactions, today },
+  ...extra,
+});
 const withToday = (today) => ({ '/api/transactions': { ...RESPONSES['/api/transactions'], today } });
 const SUMMARY = [
   { type: 'income', total: 25000 },
@@ -31,10 +40,120 @@ describe('LIFF today card', () => {
 
     expect(byId('today-card').hidden).toBe(false);
     expect(byId('totals').hidden).toBe(true);
-    expect(byId('today-spent').textContent).toContain(b(320));
-    expect(byId('today-status').textContent).toBe(`ใช้ได้อีก ${b(180)}`);
+    expect(byId('today-spent').textContent).toBe('320');
+    expect(byId('today-right-label').textContent).toBe('ใช้ได้อีก');
+    expect(byId('today-right-value').textContent).toBe('180');
     expect(byId('month-line').hidden).toBe(false);
-    expect(byId('month-line').textContent).toBe(`เดือนนี้ รับ ${b(25000)} · จ่าย ${b(100)}`);
+    expect(byId('month-income').textContent).toContain('25,000');
+    expect(byId('month-expense').textContent).toContain('100');
+  });
+
+  it("shows spent, what is left and today's items", async () => {
+    await boot({ overrides: withTx(TODAY, THREE) });
+
+    expect(byId('today-right-label').textContent).toBe('ใช้ได้อีก');
+    expect(byId('today-right-value').textContent).toBe('180');
+    expect(byId('today-right-value').textContent).not.toContain('บาท');
+    expect(byId('today-card').querySelectorAll('.today-seg')).toHaveLength(3);
+    expect(byId('today-card').querySelectorAll('.today-item')).toHaveLength(3);
+    expect(byId('today-more').hidden).toBe(true);
+    expect(byId('month-income').textContent).toContain('25,000');
+    const first = byId('today-card').querySelector('.today-item');
+    expect(first.textContent).toContain('ข้าวมันไก่');
+    expect(first.textContent).toContain('อาหาร');
+    expect(first.querySelector('.cat-badge').style.getPropertyValue('--cat-bg')).toBe('var(--chart-1)');
+    expect(byId('today-card').querySelector('.today-limit')).not.toBeNull();
+    expect(byId('today-foot').textContent).toContain('500');
+  });
+
+  it('shows the empty-day text', async () => {
+    await boot({ overrides: withTx(TODAY, TRANSACTIONS) });
+
+    expect(byId('today-empty').hidden).toBe(false);
+    expect(byId('today-empty').textContent).toContain('ยังไม่มีรายจ่ายวันนี้');
+    expect(byId('today-card').querySelectorAll('.today-item')).toHaveLength(0);
+  });
+
+  it('lists an uncounted row grey', async () => {
+    const today = { ...TODAY, countedCategories: ['อาหาร'] };
+    await boot({ overrides: withTx(today, THREE) });
+
+    const rows = byId('today-card').querySelectorAll('.today-item');
+    const grey = rows[2];
+    expect(grey.classList.contains('off')).toBe(true);
+    expect(grey.textContent).toContain('ไม่นับงบ');
+    expect(grey.querySelector('.cat-badge').style.getPropertyValue('--cat-bg')).toBe('var(--track)');
+    expect(rows[0].classList.contains('off')).toBe(false);
+    expect(byId('today-card').querySelectorAll('.today-seg')).toHaveLength(2);
+  });
+
+  it('shows the exhausted note', async () => {
+    await boot({ overrides: withTx({ ...TODAY, state: 'exhausted', limit: 0, remaining: 0, monthOver: 200 }, THREE) });
+
+    expect(byId('today-note').hidden).toBe(false);
+    expect(byId('today-note').textContent).toBe('เกินงบเดือนไป 200 บาท ตั้งงบต่อวันไว้คุมช่วงที่เหลือของเดือน');
+    expect(byId('today-right-label').textContent).toBe('งบเดือนนี้');
+    expect(byId('today-right-value').textContent).toBe('หมดแล้ว');
+    expect(byId('today-card').querySelectorAll('.today-item')).toHaveLength(3);
+  });
+
+  describe('taps', () => {
+    it('opens the editor from a today row', async () => {
+      await boot({ overrides: withTx(TODAY, THREE) });
+
+      byId('today-card').querySelector('.today-item[data-id="t1"]').click();
+      await settle();
+
+      expect(byId('editor').open).toBe(true);
+      expect(byId('edit-amount').value).toBe('140');
+    });
+
+    it('refreshes the card after editing a today row', async () => {
+      await boot({ overrides: withTx(TODAY, THREE) });
+      byId('today-card').querySelector('.today-item[data-id="t1"]').click();
+      await settle();
+      const calls = routeFetch((method, path) => {
+        if (method === 'PATCH') return {};
+        if (method === 'GET' && path === '/api/transactions') {
+          return { ...RESPONSES['/api/transactions'], summary: SUMMARY, transactions: [{ ...THREE[0], amount: 200 }, ...THREE.slice(1)], today: { ...TODAY, spent: 380, remaining: 120 } };
+        }
+        return undefined;
+      });
+
+      byId('edit-form').dispatchEvent(new Event('submit', { cancelable: true }));
+      await settle();
+
+      expect(calls).toContain('GET /api/transactions');
+      expect(byId('today-right-value').textContent).toBe('120');
+      expect(byId('today-card').querySelector('.today-item[data-id="t1"]').textContent).toContain('200');
+    });
+
+    const FIVE = [...THREE, tx('t4', 30, 'น้ำ'), tx('t5', 20, 'ขนม')];
+
+    it('scrolls to the first hidden row for "more"', async () => {
+      await boot({ overrides: withTx(TODAY, FIVE) });
+      expect(byId('today-more').hidden).toBe(false);
+      expect(byId('today-more').textContent).toContain('ดูอีก 2 รายการของวันนี้');
+      const target = document.querySelector('#list .row[data-id="t4"]');
+      target.scrollIntoView = vi.fn();
+
+      byId('today-more').click();
+
+      expect(target.scrollIntoView).toHaveBeenCalled();
+      expect(document.activeElement).toBe(target.querySelector('.row-button'));
+    });
+
+    it("expands the card list when filters hide today's rows", async () => {
+      await boot({ overrides: withTx(TODAY, FIVE) });
+      byId('search').value = 'zzzz-no-match';
+      byId('search').dispatchEvent(new Event('input'));
+      await settle();
+
+      byId('today-more').click();
+
+      expect(byId('today-card').querySelectorAll('.today-item')).toHaveLength(5);
+      expect(byId('today-more').hidden).toBe(true);
+    });
   });
 
   it('keeps the month totals card when today is null', async () => {
@@ -56,7 +175,8 @@ describe('LIFF today card', () => {
     await boot({ overrides: withToday({ ...TODAY, spent: 620, remaining: -120 }) });
 
     expect(byId('today-card').classList.contains('over')).toBe(true);
-    expect(byId('today-status').textContent).toBe(`เกินงบวันนี้ ${b(120)}`);
+    expect(byId('today-right-label').textContent).toBe('เกินงบวันนี้');
+    expect(byId('today-right-value').textContent).toBe('120');
     expect(byId('today-card').querySelector('.today-bar').hidden).toBe(false);
   });
 
@@ -64,8 +184,8 @@ describe('LIFF today card', () => {
     await boot({ overrides: withToday({ ...TODAY, state: 'exhausted', limit: 0, remaining: 0, monthOver: 200 }) });
 
     expect(byId('today-card').querySelector('.today-bar').hidden).toBe(true);
+    expect(byId('today-action').hidden).toBe(false);
     expect(byId('today-action').textContent).toBe('ตั้งงบต่อวันเอง');
-    expect(byId('today-foot').textContent).toBe(`เกินงบเดือนไป ${b(200)}`);
   });
 
   it('refreshes the card after a row is deleted', async () => {
@@ -83,16 +203,17 @@ describe('LIFF today card', () => {
     await deleteFirstRow();
 
     expect(calls).toBeGreaterThan(0);
-    expect(byId('today-spent').textContent).toContain(b(260));
-    expect(byId('today-status').textContent).toBe(`ใช้ได้อีก ${b(240)}`);
+    expect(byId('today-spent').textContent).toBe('260');
+    expect(byId('today-right-value').textContent).toBe('240');
   });
 
   it('has an accessible name from the card view', async () => {
     await boot({ overrides: withSummary(TODAY) });
 
     const expected = dailyCardView(TODAY, SUMMARY, 'th').ariaLabel;
-    expect(byId('today-card').tagName).toBe('BUTTON');
-    expect(byId('today-card').getAttribute('aria-label')).toBe(expected);
+    expect(byId('today-card').tagName).toBe('SECTION');
+    expect(byId('today-head').tagName).toBe('BUTTON');
+    expect(byId('today-head').getAttribute('aria-label')).toBe(expected);
   });
 
   it('hides the card again while a new month is loading', async () => {
@@ -135,11 +256,20 @@ describe('LIFF today card', () => {
     expect(calls).toContain('GET /api/transactions');
   });
 
+  it('opens the daily sheet from the action button when no budget is set', async () => {
+    await boot({ overrides: withToday({ ...TODAY, state: 'none', limit: null, remaining: null, autoLimit: null }) });
+    expect(byId('today-action').hidden).toBe(false);
+
+    byId('today-action').click();
+
+    expect(byId('daily-sheet').open).toBe(true);
+  });
+
   describe('daily budget sheet', () => {
     const CUSTOM = { ...TODAY, source: 'custom', limit: 300, remaining: -20 };
     const openSheet = async (today = TODAY) => {
       await boot({ overrides: withToday(today) });
-      byId('today-card').click();
+      byId('today-head').click();
     };
     const patches = (calls) => calls.filter((call) => call === 'PATCH /api/settings');
 
@@ -281,7 +411,7 @@ describe('LIFF today card', () => {
 
     it('waits for the open sheet to close before the midnight reload', async () => {
       await boot({ overrides: withToday(TODAY) });
-      byId('today-card').click();
+      byId('today-head').click();
       const calls = routeFetch(() => undefined);
       vi.setSystemTime(AFTER_MIDNIGHT);
 
