@@ -72,7 +72,7 @@ describe('computeToday', () => {
       budgets: [{ categoryId: 'c1', category: 'อาหาร', budget: 6000, spent: 6500 }],
       before: [{ type: 'expense', category: 'อาหาร', total: 6500, entryCount: 9 }],
     };
-    expect(computeToday(exhausted)).toMatchObject({ state: 'normal', source: 'custom', autoLimit: null, limit: 300 });
+    expect(computeToday(exhausted)).toMatchObject({ state: 'normal', source: 'custom', autoLimit: null, limit: 300, monthOver: null });
     const none = { ...base, customLimit: 300, budgets: [] };
     expect(computeToday(none)).toMatchObject({ state: 'normal', source: 'custom', autoLimit: null });
   });

@@ -55,7 +55,7 @@ function computeToday({ date, budgets, before, todayRows, customLimit }) {
     remaining: limitSatang === null ? null : toBaht(limitSatang - spentSatang),
     autoLimit: autoLimitSatang === null ? null : toBaht(autoLimitSatang),
     daysLeft,
-    monthOver,
+    monthOver: hasCustom ? null : monthOver,
   };
 }
 
