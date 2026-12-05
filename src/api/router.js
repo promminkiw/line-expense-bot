@@ -323,7 +323,11 @@ function createApiRouter({
               : repository.summarizeTransactions(req.userId, monthStart, dayBefore.toISOString().slice(0, 10)),
             repository.summarizeTransactions(req.userId, todayDate, todayDate),
             repository.getNotificationSettings(req.userId),
-          ])
+          ]).catch((error) => {
+            // การ์ดวันนี้เป็นส่วนเสริม (เช่น migration ยังไม่รัน) พังแล้วต้องไม่ทำให้รายการและยอดรวมของเดือนล่ม
+            logger.error('Daily budget card failed', error);
+            return null;
+          })
         : null,
     ]);
     let today = null;

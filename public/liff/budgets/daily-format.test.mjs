@@ -79,6 +79,7 @@ describe('dailyCardView', () => {
     expect(v.ariaLabel).toContain(v.statusText);
     expect(v.ariaLabel).toContain('แตะเพื่อตั้งงบต่อวัน');
     expect(v.ariaLabel.endsWith('แตะเพื่อตั้งงบต่อวัน')).toBe(true);
+    expect(v.ariaLabel).toContain(`${v.statusText}, `);
   });
 
   it('english has all copy', () => {

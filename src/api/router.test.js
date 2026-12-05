@@ -1003,6 +1003,20 @@ describe('GET /api/transactions', () => {
     expect(deps.repository.getNotificationSettings).not.toHaveBeenCalled();
   });
 
+  it('returns today null and logs when the today queries fail', async () => {
+    const deps = setup();
+    deps.repository.getNotificationSettings.mockRejectedValue(new Error('column daily_budget does not exist'));
+    const base = await start(deps);
+
+    const res = await call(base, '/transactions?month=2026-09');
+    const body = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(body.today).toBeNull();
+    expect(body.transactions).toHaveLength(1);
+    expect(deps.logger.error).toHaveBeenCalledWith('Daily budget card failed', expect.any(Error));
+  });
+
   it('uses the saved daily budget', async () => {
     const deps = setup();
     deps.repository.getNotificationSettings.mockResolvedValue({ weeklySummary: false, dailyReminder: false, language: null, dailyBudget: 500 });

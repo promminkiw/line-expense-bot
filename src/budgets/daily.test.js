@@ -47,6 +47,22 @@ describe('computeToday', () => {
     expect(r).toMatchObject({ state: 'exhausted', limit: null, remaining: null, autoLimit: null, monthOver: 500, spent: 60 });
   });
 
+  it('exhausted counts only budgeted categories in spent', () => {
+    const r = computeToday({
+      ...base,
+      budgets: [
+        { categoryId: 'c1', category: 'อาหาร', budget: 6000, spent: 6500 },
+        { categoryId: 'c4', category: 'ค่าเช่า', budget: null, spent: 8000 },
+      ],
+      before: [{ type: 'expense', category: 'อาหาร', total: 6500, entryCount: 9 }],
+      todayRows: [
+        { type: 'expense', category: 'อาหาร', total: 60, entryCount: 1 },
+        { type: 'expense', category: 'ค่าเช่า', total: 8000, entryCount: 1 },
+      ],
+    });
+    expect(r).toMatchObject({ state: 'exhausted', spent: 60 });
+  });
+
   it('reports exhausted with monthOver 0 when spent exactly the budget', () => {
     const r = computeToday({
       ...base,

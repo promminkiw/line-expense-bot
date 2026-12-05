@@ -265,7 +265,8 @@ html:lang(en) .stat-cards .stat.balance .stat-label::before { content: "Quick ch
 .today-card[hidden], .today-bar[hidden], .today-foot[hidden], .today-action[hidden], .month-line[hidden] { display: none; }
 .today-label { font-size: 14px; color: var(--muted); }
 .today-spent { font-size: 36px; font-weight: 800; line-height: 1.15; color: var(--primary); }
-.today-status { font-size: 16px; font-weight: 700; color: var(--income-text); }
+.today-status { font-size: 16px; font-weight: 700; color: var(--text); }
+.today-card.ok .today-status { color: var(--income-text); }
 .today-card.over { background: var(--danger-soft); border-color: var(--danger); }
 .today-card.over .today-spent, .today-card.over .today-status { color: var(--danger-text); }
 .today-bar { display: block; height: 10px; margin-top: 6px; background: var(--track); border-radius: var(--radius-pill); overflow: hidden; }

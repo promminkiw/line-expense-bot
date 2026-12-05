@@ -2159,7 +2159,8 @@ function leaveSubPage() {
   tabController.select(page.ownerTab, { force: true });
   flushLanguageReload();
   page.returnFocus.focus();
-  monthRollover.check();
+  // กลับจากหน้าย่อยหลังเที่ยงคืนต้องเช็กทั้งข้ามเดือนและข้ามวัน ไม่งั้นการ์ดค้างเป็นของเมื่อวาน
+  checkDayRollover();
   return true;
 }
 

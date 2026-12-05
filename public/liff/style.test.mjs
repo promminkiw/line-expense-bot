@@ -665,3 +665,11 @@ describe('style.css list day card details', () => {
     expect(declarations('html:lang(en) .stat-cards .stat.balance .stat-label::before')).toMatch(/content:\s*"Quick check: "/);
   });
 });
+
+describe('style.css today card', () => {
+  // สถานะเริ่มต้นต้องเป็นสีกลาง ไม่งั้น "งบเดือนนี้หมดแล้ว" จะเขียวเหมือนวันที่ยังเหลืองบ
+  it('colours the status green only when the card is ok', () => {
+    expect(declarations('.today-status')).toContain('var(--text)');
+    expect(declarations('.today-card.ok .today-status')).toContain('var(--income-text)');
+  });
+});

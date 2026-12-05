@@ -36,8 +36,8 @@ function computeToday({ date, budgets, before, todayRows, customLimit }) {
   }
 
   const hasCustom = customLimit !== null && customLimit !== undefined;
-  // โหมด auto นับเฉพาะหมวดที่มีงบ แต่ custom/none นับทุกหมวดรายจ่าย
-  const autoActive = !hasCustom && autoLimitSatang !== null;
+  // โหมด auto (รวมกรณีงบเดือนหมดแล้ว) นับเฉพาะหมวดที่มีงบ แต่ custom/none นับทุกหมวดรายจ่าย
+  const autoActive = !hasCustom && counted.size > 0;
   const spentSatang = autoActive ? sumExpense(todayRows, isCounted) : sumExpense(todayRows, () => true);
 
   let state = 'normal';

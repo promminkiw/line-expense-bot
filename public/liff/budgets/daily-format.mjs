@@ -49,7 +49,7 @@ export function dailyCardView(today, summary, lang) {
     t(lang, 'web.today.tapToSet'),
   ]
     .filter(Boolean)
-    .join(' ');
+    .join(', ');
 
   return { spentText, statusText, tone, percent, footText, actionText, monthLineText, ariaLabel };
 }

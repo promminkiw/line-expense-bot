@@ -264,6 +264,21 @@ describe('LIFF today card', () => {
       expect(calls).toEqual([]);
     });
 
+    it('reloads after midnight when coming back from a sub-page', async () => {
+      await boot({ overrides: { ...withToday(TODAY), '/api/budgets': { budgets: [{ categoryId: 'c-food', category: 'อาหาร', budget: 6000, spent: 4200 }] } } });
+      clickTab('budgets');
+      await settle();
+      byId('budget-all-open').click();
+      await settle();
+      const calls = routeFetch(() => undefined);
+      vi.setSystemTime(AFTER_MIDNIGHT);
+
+      byId('page-back').click();
+      await settle();
+
+      expect(calls).toContain('GET /api/transactions');
+    });
+
     it('waits for the open sheet to close before the midnight reload', async () => {
       await boot({ overrides: withToday(TODAY) });
       byId('today-card').click();
