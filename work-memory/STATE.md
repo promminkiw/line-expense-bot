@@ -1,5 +1,5 @@
 # STATE
-Updated: 2026-12-05 (ล่าสุด: เขียนเอกสารการ์ดวันนี้ใช้ไป/ใช้ได้อีก บน branch feat/daily-budget-card)
+Updated: 2026-12-06 (ล่าสุด: ปรับการ์ดวันนี้เป็นแบบ E2 บน branch feat/daily-budget-card)
 Goal: รอผู้ใช้ลองข้อ 6-21 แล้วเลือกงานถัดไป
 
 กติกา: ทั้งไฟล์ไม่เกินประมาณ 60 บรรทัด, รายการละไม่เกิน 2 บรรทัด (รายละเอียดชี้ไปที่ไฟล์แผนหรือ commit), Done เก็บแค่ 5 รายการล่าสุด, งานที่ merge แล้วย้ายไป work-memory/archive/ และแผนไป docs/superpowers/plans/archive/ (ของเก่า: archive/STATE-2026-09-to-10.md)
@@ -15,8 +15,8 @@ Goal: รอผู้ใช้ลองข้อ 6-21 แล้วเลือ�
 21. การ์ดวันนี้ในแท็บรายการ: รัน 028 ก่อน แล้วดูทุกสถานะ ตั้ง/ล้างงบต่อวัน และเปิดค้างข้ามเที่ยงคืน
 
 ## Next
-- [ ] การ์ดวันนี้ใช้ไป/ใช้ได้อีก ในแท็บรายการ (2026-12-05, branch feat/daily-budget-card รอ merge) npm test 3307 ผ่าน
-    ผู้ใช้ต้องรัน supabase/028_daily_budget.sql ก่อน deploy; spec docs/superpowers/specs/2026-12-05-daily-budget-card-design.md
+- [ ] การ์ดวันนี้ใช้ไป/ใช้ได้อีก + ดีไซน์ E2 มีรายการวันนี้ (2026-12-06, branch feat/daily-budget-card รอ merge) npm test 3338 ผ่าน
+    ผู้ใช้ต้องรัน supabase/028_daily_budget.sql ก่อน deploy; spec docs/superpowers/specs/2026-12-06-today-card-e2-design.md (ต่อจาก 2026-12-05-daily-budget-card-design.md)
 - [ ] แท็บรายการ: ชิปตัวกรอง + การ์ดรายวัน + ปรับตามรีวิว UI (2026-11-29, branch feat/list-filter-menu push แล้ว 4f08d81 ยังไม่เปิด PR)
     npm test 3254/3254 lint ผ่าน รอผู้ใช้ลองในแอป LINE; PR #12 (บันทึกผลสแกน SonarQube) เปิดอยู่ CI ผ่าน รอผู้ใช้ตัดสินเรื่อง merge
 - [ ] SonarQube follow-up เล็กๆ และ gate WARN ที่ยอมรับ: ท้ายแผน plans/archive/2026-11-21-sonarqube-minors.md
