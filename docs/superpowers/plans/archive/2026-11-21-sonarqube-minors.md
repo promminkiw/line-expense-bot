@@ -252,3 +252,9 @@ http.createServer((req, res) => {
 git add scripts/sonar-scan.ps1 scripts/sonar-report.ps1
 git commit -m "chore(sonar): use one server URL, pin the scanner image and name the coverage switch" -m "เช็ค token และลิงก์ผลลัพธ์ใช้ URL เดียวกับที่ตั้งไว้ใน SONAR_HOST_URL, pin image ของ scanner ด้วย digest, -SkipCoverage เปลี่ยนเป็น -ReuseCoverage เพราะทำแค่ใช้ lcov เดิม และอ่านไฟล์ lcov ด้วย UTF-8 ชัดเจน" -m "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
 ```
+
+## follow-up ที่ยังค้าง (ย้ายมาจาก STATE.md 2026-12-05)
+
+- sonar-scan.ps1 จบ exit 0 ตอน scanner ล้ม, repo mount แบบ read-write ใน container, test noLineId ใน service.test.js ไม่ assert ว่า logger.error ไม่ถูกเรียก
+- void 39 จุด: ฟังก์ชันจับ error จาก API เอง แต่มี 2 ทางที่ reject ได้เมื่อมี bug (render() ใน load ของ goals-panel/bills-panel, runEdit ตอน editing เป็น null) ยอมรับไว้
+- gate WARN "no unit test" ของ src/db/errors.js และ src/chat/{replies,support,slip,postback,text}.js ยอมรับ

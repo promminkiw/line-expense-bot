@@ -918,3 +918,8 @@ git commit -m "feat(notifications): add the monthly summary cron endpoint"
 git add README.md SPEC.md work-memory/STATE.md
 git commit -m "docs: document the monthly summary push and its cron job"
 ```
+
+## ความเสี่ยงที่ยอมรับหลัง merge (ย้ายมาจาก STATE.md 2026-12-05)
+
+- resume ตอน follow พัง (log ไว้) ผู้ใช้ไม่ได้การ์ดรายเดือนจน unfollow แล้ว follow ใหม่
+- ถ้าจะไม่ส่งสรุปรายเดือนให้คนที่ไม่ follow ต้องมีวิธีรู้ว่าใคร follow (ตอนนี้แยกไม่ได้); ยอมรับไว้ก่อน 2026-10-31: ไม่ใช่เพื่อนแต่ flag true (ไม่เคยเพิ่ม/unfollow ก่อน 026) = pushFailed เดือนละครั้ง; unfollow ซ้ำมาช้ากว่า follow = flag false ไม่ได้การ์ด ไม่นับ pushFailed จน follow ใหม่

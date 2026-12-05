@@ -1,3 +1,6 @@
 - ทำทีละขั้นตาม SPEC.md เขียน test ก่อนโค้ด และอัปเดต work-memory/STATE.md
 - ห้าม commit ไฟล์ .env หรือ secret ใดๆ
-
+- เริ่มงาน: อ่าน work-memory/STATE.md ก่อน; SPEC.md อ่านเฉพาะหัวข้อฟีเจอร์ที่เกี่ยวข้อง; work-memory/LEARNED.md อ่านเฉพาะหัวข้อที่เกี่ยวกับงาน
+- ไฟล์ใหญ่ (public/liff/app.mjs, src/chat/bot.test.js): Grep หาตำแหน่งก่อน แล้ว Read เฉพาะช่วงบรรทัด
+- รัน test: npm test -- --testTimeout=30000 (timeout 5 วินาทีตกแบบสุ่มตามภาระเครื่อง ไม่ต้องไล่หาสาเหตุ) และ npm run lint
+- ไม่ต้องอ่าน docs/superpowers/plans/archive/ และ work-memory/archive/ ยกเว้น STATE.md ชี้ไปหรือผู้ใช้สั่ง

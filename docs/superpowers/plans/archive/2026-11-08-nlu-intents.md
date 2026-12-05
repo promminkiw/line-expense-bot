@@ -1250,3 +1250,14 @@ git commit -m "fix(parser): tune intent prompt from eval results"
 git add work-memory/STATE.md
 git commit -m "docs(work-memory): record the NLU intents work"
 ```
+
+## ผลหลัง merge (ย้ายมาจาก STATE.md 2026-12-05)
+
+merge (63c0fbb) และ push แล้ว 2026-11-08; nlu-eval 43 ข้อ: 42/43 สองรอบ แล้ว 43/43 สองรอบ (ตกสลับกัน ออมสิน 1000, งบเหลือเท่าไหร่ = model ไม่คงที่ 100%); help ออม ยังไม่มี eval case `ออม <ชื่อ> <ยอด>` ตอนไม่มีเป้า
+
+ความเสี่ยงที่ยอมรับ:
+- intent ที่ไม่ใช่ record แต่มีรายการจริงจะทิ้งรายการ (prompt บังคับ items []) ผู้ใช้ไม่เห็นการ์ดบันทึก
+- intent question ที่ไม่ใช่ถามยอด ตอบคำถาม "จดรายการอะไร"
+- "งบอาหารใช้ไปเท่าไหร่แล้ว" กำกวมระหว่างถามยอดกับถามงบ
+- 1.005 ปัดเป็น 1 (float); eval รันบน claude-haiku-5-5 เท่านั้น ต้องรัน eval ใหม่ก่อนเปลี่ยน CLAUDE_MODEL
+- intent question หลังคำถามแบบ regex อาจเรียก Claude 3 ครั้ง (อาจเจอ SLOW_PROCESSING_REPLY)
