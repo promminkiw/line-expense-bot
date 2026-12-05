@@ -56,6 +56,8 @@ function computeToday({ date, budgets, before, todayRows, customLimit }) {
     autoLimit: autoLimitSatang === null ? null : toBaht(autoLimitSatang),
     daysLeft,
     monthOver: hasCustom ? null : monthOver,
+    // ส่งเป็นชื่อหมวด เพราะแถว summarize อ้างอิงด้วยชื่อ; null = นับทุกหมวด (web ใช้ทำสีจางหมวดที่ไม่นับ)
+    countedCategories: autoActive ? [...counted].sort() : null,
   };
 }
 

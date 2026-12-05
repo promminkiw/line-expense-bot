@@ -22,7 +22,20 @@ describe('computeToday', () => {
     expect(computeToday(base)).toEqual({
       date: '2026-12-05', state: 'normal', source: 'auto', spent: 320, limit: 203.7,
       remaining: -116.3, autoLimit: 203.7, daysLeft: 27, monthOver: null,
+      countedCategories: ['อาหาร', 'เดินทาง'].sort(),
     });
+  });
+
+  it('countedCategories is null for custom limit and for none, and lists budgeted names when exhausted', () => {
+    expect(computeToday({ ...base, customLimit: 500 }).countedCategories).toBeNull();
+    const none = computeToday({ ...base, budgets: [{ categoryId: 'c3', category: 'ช้อปปิ้ง', budget: null, spent: 9000 }] });
+    expect(none.countedCategories).toBeNull();
+    const exhausted = computeToday({
+      ...base,
+      budgets: [{ categoryId: 'c1', category: 'อาหาร', budget: 6000, spent: 6500 }],
+      before: [{ type: 'expense', category: 'อาหาร', total: 6500, entryCount: 9 }],
+    });
+    expect(exhausted.countedCategories).toEqual(['อาหาร']);
   });
 
   it('ignores income rows that share a category name', () => {
