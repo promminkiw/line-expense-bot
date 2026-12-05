@@ -1,9 +1,10 @@
 import { createApi, ApiError, REQUEST_TIMEOUT_MS, NGROK_SKIP_WARNING_HEADERS } from './api.mjs';
 import {
   formatBaht,
-  formatSignedBaht,
+  formatRowAmount,
+  formatDayLabel,
+  currentDate,
   describeDeleteTarget,
-  formatThaiDate,
   currentMonth,
   describeViewedMonth,
   groupByDate,
@@ -214,7 +215,6 @@ const els = {
   filterType: document.getElementById('filter-type'),
   filterCategory: document.getElementById('filter-category'),
   filterWallet: document.getElementById('filter-wallet'),
-  filterClear: document.getElementById('filter-clear'),
   filterStatus: document.getElementById('filter-status'),
   editor: document.getElementById('editor'),
   form: document.getElementById('edit-form'),
@@ -751,7 +751,7 @@ function showLoadError(err) {
   };
   // ล้างเฉพาะ skeleton ที่ค้าง ไม่ล้างรายการจริงและแถบกรองตอน reload ล้มเหลว
   if (els.list.querySelector('.skeleton')) {
-    els.list.replaceChildren();
+    clearList();
     els.filters.hidden = true;
   }
   els.listHeadSkeleton.hidden = true;
@@ -823,6 +823,7 @@ function setWallets(next) {
   if (els.filterWallet.value !== selected) els.filterWallet.value = '';
   els.filterWallet.hidden = !hasSeveralWallets(wallets);
   if (els.filterWallet.hidden) els.filterWallet.value = '';
+  els.filterWallet.closest('.filter-chip').hidden = els.filterWallet.hidden;
   if (pendingLinkedWallet) {
     const wallet = pendingLinkedWallet;
     pendingLinkedWallet = null;
@@ -1001,6 +1002,12 @@ function badgeFor(name, type) {
 }
 
 // ใช้ textContent ทุกจุดเพราะโน้ตมาจากข้อความที่ผู้ใช้พิมพ์
+// คำใบ้ปัดลบถูกย้ายเข้าไปอยู่ในรายการ ต้องย้ายออกก่อนล้าง ไม่งั้นหลุดจากหน้าไปกับแถวเก่า
+function clearList(...nodes) {
+  els.list.before(els.swipeHint);
+  els.list.replaceChildren(...nodes);
+}
+
 function renderRow(item) {
   const row = document.createElement('li');
   row.dataset.id = item.id;
@@ -1015,21 +1022,24 @@ function renderRow(item) {
   const categoryName = displayCategoryName(getLang(), item.type, item.categoryName);
   title.textContent = categoryName;
   text.append(title);
-  if (item.note) {
-    const note = document.createElement('span');
-    note.className = 'row-note';
-    note.textContent = item.note;
-    text.append(note);
-  }
+  const sub = document.createElement('span');
+  sub.className = 'row-sub';
   if (hasSeveralWallets(wallets) && item.walletName) {
     const wallet = document.createElement('span');
     wallet.className = 'row-wallet';
     wallet.textContent = displayWalletName(getLang(), item.walletName);
-    text.append(wallet);
+    sub.append(wallet);
   }
+  if (item.note) {
+    const note = document.createElement('span');
+    note.className = 'row-note';
+    note.textContent = item.note;
+    sub.append(note);
+  }
+  if (sub.childElementCount > 0) text.append(sub);
   const amount = document.createElement('span');
   amount.className = 'amount';
-  amount.textContent = formatSignedBaht(item);
+  amount.textContent = formatRowAmount(item);
   button.append(badgeFor(item.categoryName, item.type), text, amount);
   button.addEventListener('click', () => {
     if (Date.now() - lastDragEndAt < CLICK_AFTER_DRAG_MS) return;
@@ -1129,7 +1139,7 @@ function render({ transactions, summary, truncated }, { animate = false } = {}) 
   els.truncated.hidden = !truncated;
   lastSummary = summary;
   renderChart({ animate });
-  els.list.replaceChildren();
+  clearList();
   // เข้าฉากแถวเฉพาะตอนโหลดเดือนใหม่ render หลังแก้ไขต้องไม่เล่นซ้ำ
   if (animate) replayClass(els.list, 'enter');
   else els.list.classList.remove('enter');
@@ -1147,6 +1157,17 @@ function currentFilter() {
   };
 }
 
+// ไม่มีปุ่มล้างตัวกรอง หน้าว่างจึงต้องบอกว่ากรองอะไรอยู่และเลิกกรองอย่างไร
+function describeFilterReset() {
+  const selects = [els.filterType, els.filterCategory, els.filterWallet].filter((select) => select.value !== '');
+  if (selects.length === 0) return t(getLang(), 'web.list.resetSearch');
+  const chosen = selects.map((select) => select.selectedOptions[0].textContent);
+  const search = els.search.value.trim();
+  const filters = [...(search ? [`“${search}”`] : []), ...chosen].join(' · ');
+  if (selects.length > 1 || search) return t(getLang(), 'web.list.resetMany', { filters });
+  return t(getLang(), 'web.list.resetOne', { filters, chip: chosen[0], all: selects[0].options[0].textContent });
+}
+
 // ไม่แตะ class enter: การกรองต้องไม่เล่นแอนิเมชันเข้าฉากแถวซ้ำ
 function renderList() {
   // ระหว่างโหลดหรือโหลดพลาด ห้ามล้าง skeleton ด้วยสถานะว่างปลอม
@@ -1154,12 +1175,14 @@ function renderList() {
   const filter = currentFilter();
   const active = isFilterActive(filter);
   const shown = filterTransactions(lastTransactions, filter);
-  els.list.replaceChildren();
+  clearList();
   openSwipeRow = null;
   els.swipeHint.hidden = true;
-  // ซ่อนตัวกรองเมื่อเดือนว่างและไม่ได้กรองอยู่ ไม่งั้นผู้ใช้ติดค้างโดยล้างตัวกรองไม่ได้
+  // ซ่อนตัวกรองเมื่อเดือนว่างและไม่ได้กรองอยู่ ไม่งั้นผู้ใช้ติดค้างโดยเลิกกรองไม่ได้
   els.filters.hidden = lastTransactions.length === 0 && !active;
-  els.filterClear.hidden = !active;
+  for (const select of [els.filterType, els.filterCategory, els.filterWallet]) {
+    select.closest('.filter-chip').classList.toggle('active', select.value !== '');
+  }
   const filterText = active ? describeFilterResult(shown, lastTransactions.length, lastTruncated) : '';
   // เขียนเฉพาะเมื่อข้อความเปลี่ยน ไม่ให้ screen reader อ่านซ้ำทุกตัวอักษร
   if (els.filterStatus.textContent !== filterText) els.filterStatus.textContent = filterText;
@@ -1173,29 +1196,39 @@ function renderList() {
   if (shown.length === 0) {
     // ตัวกรองบอก "พบ 0 จาก N" ใน filter-status อยู่แล้ว จึงไม่ประกาศซ้ำ
     setStatus('');
-    els.list.append(createEmptyState(document, 'search', 'li'));
+    const empty = createEmptyState(document, 'search', 'li');
+    empty.querySelector('.empty-hint').textContent = describeFilterReset();
+    els.list.append(empty);
     applyPendingListFocus();
     return;
   }
   setStatus('');
   els.swipeHint.hidden = swipeHintSeen;
   let rowIndex = 0;
-  for (const group of groupByDate(shown)) {
+  const today = currentDate(new Date());
+  for (const [groupIndex, group] of groupByDate(shown).entries()) {
     const heading = document.createElement('li');
     heading.className = 'day';
     const date = document.createElement('span');
     date.className = 'day-date';
-    date.textContent = formatThaiDate(group.date);
+    date.textContent = formatDayLabel(group.date, today);
     const net = document.createElement('span');
     net.className = 'day-net';
-    net.textContent = formatDayNet(group.items);
+    net.textContent = t(getLang(), 'web.list.dayTotal', { net: formatDayNet(group.items) });
     heading.append(date, net);
     els.list.append(heading);
     for (const item of group.items) {
       const rowEl = renderRow(item);
+      if (item === group.items[group.items.length - 1]) rowEl.classList.add('day-end');
       rowEl.style.setProperty('--i', String(Math.min(rowIndex, 10)));
       rowIndex += 1;
       els.list.append(rowEl);
+    }
+    if (groupIndex === 0) {
+      const hint = document.createElement('li');
+      hint.className = 'list-hint';
+      hint.append(els.swipeHint);
+      els.list.append(hint);
     }
   }
   applyPendingListFocus();
@@ -1397,7 +1430,7 @@ async function loadMonth({ reset = false } = {}) {
     window.scrollTo(0, 0);
     loadError = null;
     setBanner('');
-    els.list.replaceChildren(createSkeletonRows(document, 6, 'row'));
+    clearList(createSkeletonRows(document, 6, 'row'));
     els.listHeadSkeleton.hidden = false;
     els.totals.hidden = true;
     els.truncated.hidden = true;
@@ -1604,14 +1637,6 @@ function refilter() {
 for (const control of [els.search, els.filterType, els.filterCategory, els.filterWallet]) {
   control.addEventListener('input', refilter);
 }
-els.filterClear.addEventListener('click', () => {
-  els.search.value = '';
-  els.filterType.value = '';
-  els.filterCategory.value = '';
-  els.filterWallet.value = '';
-  refilter();
-  els.search.focus();
-});
 
 for (const tab of els.tabs) {
   tab.addEventListener('click', () => {

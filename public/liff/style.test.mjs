@@ -440,21 +440,27 @@ describe('style.css notification switches', () => {
 });
 
 describe('style.css list filters', () => {
-  // คอลัมน์ 1fr ขยายตามตัวเลือกที่ยาวที่สุดของ select ทำให้ทั้งแถวล้นจอแคบ
-  it('keeps the two filter columns inside the screen width', () => {
-    expect(declarations('.filters')).toMatch(/grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
+  // ชิปต้องเลื่อนในแถวเอง ไม่งั้นดันทั้งหน้าให้เลื่อนแนวนอน
+  it('scrolls the filter chips sideways in one line', () => {
+    expect(declarations('.filter-chips')).toMatch(/display:\s*flex/);
+    expect(declarations('.filter-chips')).toMatch(/overflow-x:\s*auto/);
+    expect(declarations('.filter-chip')).toMatch(/flex:\s*none/);
   });
 
-  it('lets filter selects shrink and cut long option text', () => {
-    const rule = declarations('.filters select');
-
-    expect(rule).toMatch(/min-width:\s*0/);
-    expect(rule).toMatch(/width:\s*100%/);
-    expect(rule).toMatch(/text-overflow:\s*ellipsis/);
+  it('caps a chip so a long option cannot take the whole screen', () => {
+    expect(declarations('.filters .filter-chip select')).toMatch(/max-width:\s*200px/);
+    expect(declarations('.filters .filter-chip select')).toMatch(/text-overflow:\s*ellipsis/);
   });
 
-  it('gives the wallet filter a full row', () => {
-    expect(declarations('#filter-wallet')).toMatch(/grid-column:\s*1\s*\/\s*-1/);
+  it('does not let the chip arrow catch taps', () => {
+    expect(declarations('.filter-chip::after')).toMatch(/pointer-events:\s*none/);
+  });
+});
+
+describe('style.css transaction day cards', () => {
+  it('closes each day card on its last row', () => {
+    expect(declarations('.list .day')).toMatch(/border-radius:\s*var\(--radius-card\) var\(--radius-card\) 0 0/);
+    expect(declarations('.list .row.day-end')).toMatch(/border-radius:\s*0 0 var\(--radius-card\) var\(--radius-card\)/);
   });
 });
 
@@ -563,8 +569,8 @@ describe('style.css motion polish: nav, list and dialogs', () => {
   });
 
   it('slides list rows in from the right with a capped stagger', () => {
-    expect(css).toMatch(/@keyframes row-in\s*\{\s*from\s*\{[^}]*translateX\(26px\)/);
-    expect(declarations('.list.enter .row')).toMatch(/min\(var\(--i, 0\), 8\)/);
+    expect(css).toMatch(/@keyframes row-in\s*\{\s*from\s*\{[^}]*translate:\s*26px/);
+    expect(declarations('.list.enter .row .row-button')).toMatch(/min\(var\(--i, 0\), 8\)/);
   });
 
   it('clips the list horizontally while rows slide in so the page cannot scroll sideways', () => {
@@ -636,5 +642,26 @@ describe('style.css motion polish: success mark', () => {
     expect(declarations('.success-mark path')).toMatch(/animation:\s*mark-draw/);
     expect(css).toContain('@keyframes mark-pop');
     expect(css).toContain('@keyframes mark-draw');
+  });
+});
+
+describe('style.css list day card details', () => {
+  // transform ของ .row-button ใช้กับการปัดลบ แอนิเมชันเข้าจึงต้องใช้ translate ไม่งั้นปัดไม่ขยับ
+  it('slides in the inner row only, without taking over transform', () => {
+    expect(css).not.toMatch(/\.list\.enter \.row\s*\{[^}]*animation/);
+    expect(css).not.toMatch(/@keyframes row-in\s*\{[^}]*\{[^}]*transform/);
+  });
+
+  it('cuts the second line of a row with an ellipsis', () => {
+    expect(declarations('.row-sub')).toMatch(/text-overflow:\s*ellipsis/);
+    expect(declarations('.row-sub')).toMatch(/white-space:\s*nowrap/);
+  });
+
+  it('fades the chip row at the right edge', () => {
+    expect(declarations('.filter-chips')).toMatch(/mask:\s*linear-gradient/);
+  });
+
+  it('speaks English on the balance card in English', () => {
+    expect(declarations('html:lang(en) .stat-cards .stat.balance .stat-label::before')).toMatch(/content:\s*"Quick check: "/);
   });
 });

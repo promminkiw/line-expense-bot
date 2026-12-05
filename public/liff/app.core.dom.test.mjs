@@ -235,7 +235,6 @@ describe('index.html static invariants', () => {
       'banner',
       'banner-retry',
       'filters',
-      'filter-clear',
       'filter-wallet',
       'edit-wallet-row',
       'list-head-skeleton',
@@ -340,19 +339,19 @@ describe('LIFF page after a normal boot', () => {
     expect(document.querySelector('#list .skeleton')).toBeNull();
     expect(byId('list-head-skeleton').hidden).toBe(true);
     expect(byId('summary-skeleton').hidden).toBe(true);
-    expect([...document.querySelectorAll('#list .day .day-date')].map((day) => day.textContent)).toEqual(['02/10', '01/10']);
-    expect([...document.querySelectorAll('#list .day .day-net')].map((net) => net.textContent)).toEqual(['-60', '+24,960']);
+    expect([...document.querySelectorAll('#list .day .day-date')].map((day) => day.textContent)).toEqual(['ศ. 2 ต.ค.', 'พฤ. 1 ต.ค.']);
+    expect([...document.querySelectorAll('#list .day .day-net')].map((net) => net.textContent)).toEqual(['รวม -60', 'รวม +24,960']);
     expect(rows[0].querySelector('.row-title').textContent).toBe('อาหาร');
     expect(rows[0].querySelector('.row-note').textContent).toBe('ข้าวมันไก่');
     expect(rows[0].querySelector('.cat-badge use').getAttribute('href')).toBe('#cat-food');
-    expect(rows[0].querySelector('.amount').textContent).toBe('-60 บาท');
+    expect(rows[0].querySelector('.amount').textContent).toBe('-60');
     expect(rows[1].querySelector('.cat-badge use').getAttribute('href')).toBe('#cat-transport');
     expect(rows[1].querySelector('.row-title').textContent).toBe('เดินทาง');
     expect(rows[2].classList.contains('cat-salary')).toBe(true);
     expect(rows[2].classList.contains('income')).toBe(true);
     expect(rows[2].querySelector('.row-title').textContent).toBe('เงินเดือน');
     expect(rows[2].querySelector('.row-note')).toBeNull();
-    expect(rows[2].querySelector('.amount').textContent).toBe('+25,000 บาท');
+    expect(rows[2].querySelector('.amount').textContent).toBe('+25,000');
     expect(byId('status').hidden).toBe(true);
   });
 
@@ -377,12 +376,11 @@ describe('LIFF page after a normal boot', () => {
     const options = [...byId('filter-category').options].map((option) => option.textContent);
 
     expect(byId('filters').hidden).toBe(false);
-    expect(byId('filter-clear').hidden).toBe(true);
     expect(byId('filter-status').textContent).toBe('');
     expect(options).toEqual(['ทุกหมวด', 'อาหาร', 'เดินทาง', 'เงินเดือน']);
   });
 
-  it('filters the list by the search box, shows the search empty state, and clear restores', () => {
+  it('filters the list by the search box, shows the search empty state, and emptying the box restores', () => {
     const search = byId('search');
 
     search.value = 'bts';
@@ -390,7 +388,6 @@ describe('LIFF page after a normal boot', () => {
     expect(document.querySelectorAll('#list .row')).toHaveLength(1);
     expect(document.querySelector('#list .row .row-note').textContent).toBe('BTS');
     expect(byId('filter-status').textContent).toBe('พบ 1 จาก 3 รายการ รวม -40 บาท');
-    expect(byId('filter-clear').hidden).toBe(false);
 
     search.value = 'ไม่มีแน่นอน';
     search.dispatchEvent(new Event('input'));
@@ -400,11 +397,10 @@ describe('LIFF page after a normal boot', () => {
     expect(byId('filter-status').textContent).toBe('พบ 0 จาก 3 รายการ');
     expect(byId('filters').hidden).toBe(false);
 
-    byId('filter-clear').click();
-    expect(search.value).toBe('');
+    search.value = '';
+    search.dispatchEvent(new Event('input'));
     expect(document.querySelectorAll('#list .row')).toHaveLength(3);
     expect(byId('filter-status').textContent).toBe('');
-    expect(byId('filter-clear').hidden).toBe(true);
   });
 
   it('filters by type', () => {
@@ -415,8 +411,8 @@ describe('LIFF page after a normal boot', () => {
     expect(document.querySelectorAll('#list .row')).toHaveLength(1);
     expect(byId('filter-status').textContent).toBe('พบ 1 จาก 3 รายการ รวม +25,000 บาท');
 
-    byId('filter-clear').click();
-    expect(type.value).toBe('');
+    type.value = '';
+    type.dispatchEvent(new Event('input'));
     expect(document.querySelectorAll('#list .row')).toHaveLength(3);
   });
 

@@ -282,14 +282,21 @@
           <input type="search" id="search" placeholder="ค้นหาจากหมวดหรือโน้ต" aria-label="ค้นหารายการ"
             data-i18n-attr="placeholder:web.list.searchPlaceholder;aria-label:web.list.search" maxlength="50">
         </div>
-        <select id="filter-type" aria-label="กรองตามประเภท" data-i18n-attr="aria-label:web.list.filterType">
-          <option value="" data-i18n="web.list.allTypes">ทุกประเภท</option>
-          <option value="expense" data-i18n="type.expense">รายจ่าย</option>
-          <option value="income" data-i18n="type.income">รายรับ</option>
-        </select>
-        <select id="filter-category" aria-label="กรองตามหมวด" data-i18n-attr="aria-label:web.list.filterCategory"></select>
-        <select id="filter-wallet" aria-label="กรองตามกระเป๋า" data-i18n-attr="aria-label:web.list.filterWallet" hidden></select>
-        <button type="button" id="filter-clear" data-i18n="web.list.clearFilters" hidden>ล้างตัวกรอง</button>
+        <div class="filter-chips">
+          <span class="filter-chip">
+            <select id="filter-type" aria-label="กรองตามประเภท" data-i18n-attr="aria-label:web.list.filterType">
+              <option value="" data-i18n="web.list.allTypes">ทุกประเภท</option>
+              <option value="expense" data-i18n="type.expense">รายจ่าย</option>
+              <option value="income" data-i18n="type.income">รายรับ</option>
+            </select>
+          </span>
+          <span class="filter-chip">
+            <select id="filter-category" aria-label="กรองตามหมวด" data-i18n-attr="aria-label:web.list.filterCategory"></select>
+          </span>
+          <span class="filter-chip" hidden>
+            <select id="filter-wallet" aria-label="กรองตามกระเป๋า" data-i18n-attr="aria-label:web.list.filterWallet" hidden></select>
+          </span>
+        </div>
         <p id="filter-status" class="filter-status" role="status" aria-live="polite"></p>
       </div>
       <!-- ข้อความตั้งต้นที่ JS เขียนทับทีหลังห่อ span ไว้ พอ JS เขียน data-i18n หายไปด้วย เปลี่ยนภาษาทีหลังจึงไม่คืนเป็นข้อความตั้งต้น -->

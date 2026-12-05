@@ -10,13 +10,26 @@ body { margin: 0; font-family: system-ui, "Leelawadee UI", Tahoma, sans-serif; l
 @media (max-width: 389px) { .bar h1 { font-size: 18px; } }
 .bar-mascot { flex: none; width: 44px; height: 44px; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface); }
 .status { margin: 16px; color: var(--muted); }
-.list { list-style: none; margin: 12px 16px 0; padding: 4px 20px 12px; background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+.list { list-style: none; margin: 0 16px; padding: 0 0 12px; }
 .list:empty { display: none; }
-.day { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
-.day-date { padding: 2px 12px; border-radius: var(--radius-pill); background: var(--brand-soft); color: var(--brand-dark); font-size: 13px; font-weight: 700; }
+/* รายการยังเป็น ul ชั้นเดียว (ปัดลบและ focus อ้างแถวตรงๆ) การ์ดรายวันจึงประกอบจากหัววันกับแถวสุดท้าย */
+.list .day { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 14px 16px 6px; background: var(--surface); border-radius: var(--radius-card) var(--radius-card) 0 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.list .row { padding: 8px 12px 0; background: var(--surface); }
+.list .row.day-end { padding-bottom: 12px; border-radius: 0 0 var(--radius-card) var(--radius-card); box-shadow: var(--shadow-card); }
+.list .row-button { padding: 10px 12px; border: 1px solid var(--border); border-radius: 14px; }
+.list .row-delete { top: 8px; bottom: 0; right: 12px; border-radius: 14px; }
+.list .row.day-end .row-delete { bottom: 12px; }
+.list .row .cat-badge { border-radius: 12px; }
+.list .row { padding-left: 8px; padding-right: 8px; }
+.list .day { padding-right: 21px; }
+.list .row-delete { right: 8px; }
+.list-hint .swipe-hint { margin: 4px 4px 0; }
+/* ย่อภาพให้คำแนะนำวิธีเลิกกรองพ้นแถบเมนูล่าง */
+.list > .empty-state .empty-art { width: 40px; height: 40px; padding: 16px; }
+.list > .empty-state { padding: 16px; margin: 12px 0 0; background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+.day-date { font-size: 16px; font-weight: 800; color: var(--text); }
 .day-net { white-space: nowrap; font-size: 13px; }
 .row { position: relative; overflow: hidden; touch-action: pan-y; display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 0; }
-.row + .row { border-top: 1px solid var(--border); }
 .row .amount { white-space: nowrap; font-size: 16px; font-weight: 700; }
 .amount, .stat-value, .balance-value, .day-net, .chart-value, .budget-value { font-variant-numeric: tabular-nums; }
 .row.expense .amount { color: var(--danger); }
@@ -133,7 +146,7 @@ dialog input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 .recurring-row.paused .recurring-name, .recurring-row.paused .recurring-amount { color: var(--muted); }
 
 /* ปุ่มรอง: พื้นขาว ขอบน้ำเงิน ปุ่มอื่นในกลุ่มเดียวกันเปลี่ยนสีทับด้านล่าง */
-.actions button, .export button, .friend-actions button, .friend-add button, .wallet-add button, .bill-actions button, .bill-share-link, .bill-form-even, .bill-new, .budgets-error button, #recurring-add, #banner-retry, #filter-clear, .profile-close { position: relative; display: inline-flex; align-items: center; justify-content: center; font: inherit; min-height: var(--tap-cta); padding: 8px 20px; font-size: 16px; font-weight: 700; line-height: 1.2; text-align: center; white-space: nowrap; border: 1.5px solid var(--primary); border-radius: var(--radius-pill); background: var(--surface); color: var(--primary); cursor: pointer; }
+.actions button, .export button, .friend-actions button, .friend-add button, .wallet-add button, .bill-actions button, .bill-share-link, .bill-form-even, .bill-new, .budgets-error button, #recurring-add, #banner-retry, .profile-close { position: relative; display: inline-flex; align-items: center; justify-content: center; font: inherit; min-height: var(--tap-cta); padding: 8px 20px; font-size: 16px; font-weight: 700; line-height: 1.2; text-align: center; white-space: nowrap; border: 1.5px solid var(--primary); border-radius: var(--radius-pill); background: var(--surface); color: var(--primary); cursor: pointer; }
 .actions button { flex: 1; padding: 8px 12px; }
 .bill-new, #friend-add-submit, #friend-share, .bill-actions .bill-confirm, #bill-form-submit { background: var(--cta); border-color: var(--cta); color: var(--on-cta); }
 /* ปุ่มรองที่เป็นการกระทำจริงใช้น้ำเงินทึบ ส่วนปิด/ยกเลิกคงเป็นขอบบาง */
@@ -145,7 +158,7 @@ dialog input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 :is(.actions button, .export button, .friend-actions button, .friend-add button, .wallet-add button, .bill-actions button, .bill-share-link, .bill-form-even, .budgets-error button, .profile-close):active { background: var(--brand-soft); }
 :is(.actions .primary, .bill-new, #friend-add-submit, #friend-share, .bill-actions .bill-confirm, #bill-form-submit):active { background: var(--cta-pressed); }
 /* id ใน :is() จะมี specificity สูงกว่าปุ่มลบ จึงแยกกฎของปุ่มที่มี id ออกมา */
-#banner-retry:active, #filter-clear:active { background: var(--brand-soft); }
+#banner-retry:active { background: var(--brand-soft); }
 :is(#recurring-add, #bill-form-go-profile, .profile-close):active { background: var(--brand-dark); }
 .actions .danger-solid:active, .row-delete:active { background: var(--danger); filter: brightness(0.85); }
 button:disabled, #export-button:disabled, #bill-form-receipt-button:disabled, #bill-form-go-profile:disabled, .bill-form-even:disabled, .actions button:disabled, .actions .primary:disabled, .actions .danger:disabled, .bill-actions button:disabled, .export button:disabled, .friend-actions button:disabled, .friend-add button:disabled, .wallet-add button:disabled, .bill-new:disabled, #friend-add-submit:disabled, #friend-share:disabled, #bill-form-submit:disabled, #recurring-add:disabled { background: var(--disabled-bg); color: var(--muted); border: 2px dashed var(--outline); cursor: not-allowed; opacity: 1; filter: none; }
@@ -188,8 +201,9 @@ main#app.bills-page { padding-bottom: calc(16px + env(safe-area-inset-bottom)); 
 .row:not(.swiped):not(.dragging) .row-delete { visibility: hidden; }
 .row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .row-title { font-size: 16px; font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
-.row-note { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
-.row-wallet { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.row-title { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row-sub { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; color: var(--muted); }
+.row-wallet + .row-note::before { content: " · "; }
 .chart-label-wrap, .budget-label-wrap { display: flex; align-items: center; gap: 8px; }
 .chart-label-wrap .cat-badge, .budget-label-wrap .cat-badge { width: 28px; height: 28px; }
 .chart-label-wrap .icon, .budget-label-wrap .icon { width: 16px; height: 16px; }
@@ -227,6 +241,7 @@ main#app.bills-page { padding-bottom: calc(16px + env(safe-area-inset-bottom)); 
 .stat-cards .stat.balance::before { content: ""; position: absolute; left: -10px; top: 28px; border-style: solid; border-width: 8px 10px 8px 0; border-color: transparent var(--surface) transparent transparent; }
 .stat-cards .stat.balance .stat-label { font-size: 13px; font-weight: 600; color: var(--muted); }
 .stat-cards .stat.balance .stat-label::before { content: "เฮียสมัครบอกว่า "; font-weight: 800; color: var(--primary); }
+html:lang(en) .stat-cards .stat.balance .stat-label::before { content: "Quick check: "; }
 .stat-cards .stat.balance .stat-value { font-size: clamp(18px, min(12cqw, calc(100cqw / (var(--amount-chars, 10) * 0.56))), 32px); white-space: nowrap; color: var(--primary); }
 /* ใช้เกินรายรับต้องเห็นชัด สีเดียวกับยอดสะสมติดลบในหน้าโปรไฟล์ */
 .stat-cards .stat.balance .stat-value.negative { color: var(--danger); }
@@ -253,12 +268,12 @@ main#app.bills-page { padding-bottom: calc(16px + env(safe-area-inset-bottom)); 
 .chart-fill, .budget-fill { transition: width 0.5s ease-out; }
 .panel:not([hidden]) { animation: panel-in 0.2s ease-out; }
 .list.enter { overflow-x: clip; }
-.list.enter .row { animation: row-in 0.28s ease-out both; animation-delay: calc(min(var(--i, 0), 8) * 45ms); }
+.list.enter .row .row-button { animation: row-in 0.28s ease-out both; animation-delay: calc(min(var(--i, 0), 8) * 45ms); }
 .row-button:active, .budget-button:active, .recurring-button:active { opacity: 0.7; }
 .nav-button { transition: color 0.15s; }
 .nav-button:active { transform: scale(0.94); }
 @keyframes panel-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@keyframes row-in { from { opacity: 0; transform: translateX(26px); } to { opacity: 1; transform: none; } }
+@keyframes row-in { from { opacity: 0; translate: 26px; } to { opacity: 1; translate: none; } }
 /* แผ่นล่างเด้งเลยจุดหยุดนิดหนึ่ง ส่วนกล่องยืนยันกลางจอใช้ซูมแทนเพราะไม่ได้ติดขอบล่าง */
 dialog[open] { animation: sheet-spring 0.48s cubic-bezier(0.34, 1.3, 0.64, 1); }
 dialog[open]::backdrop { animation: fade-in 0.25s ease-out; }
@@ -302,15 +317,20 @@ dialog.budget-confirm[open] { animation: pop-in 0.26s cubic-bezier(0.34, 1.56, 0
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-.filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 16px 0; }
+.filters { display: flex; flex-direction: column; gap: 8px; margin: 12px 16px 0; }
 .filters input, .filters select { min-height: 44px; padding: 8px 16px; font: inherit; font-size: 16px; color: var(--text); background: var(--surface); border: 1.5px solid var(--outline); border-radius: 980px; }
-.filter-search { position: relative; grid-column: 1 / -1; }
+.filter-search { position: relative; }
 .filter-search .icon { position: absolute; left: 16px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
 .filters .filter-search input { width: 100%; box-sizing: border-box; padding-left: 44px; }
-.filters select { min-width: 0; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#filter-wallet { grid-column: 1 / -1; }
-#filter-clear { grid-column: 1 / -1; }
-.filter-status { grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--muted); }
+/* ชิปเลื่อนได้ถึงขอบจอ margin ติดลบชดเชยระยะขอบของ .filters ส่วน padding กันวง focus โดนตัด */
+.filter-chips { display: flex; align-items: center; gap: 8px; margin: 0 -16px; padding: 4px 28px 4px 16px; overflow-x: auto; scrollbar-width: none; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 24px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 24px), transparent); }
+.filter-chip { position: relative; flex: none; }
+.filters .filter-chip select { -webkit-appearance: none; appearance: none; field-sizing: content; max-width: 200px; padding: 8px 38px 8px 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 700; }
+.filter-chip::after { content: ""; position: absolute; right: 14px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%) rotate(90deg); pointer-events: none; background: var(--muted); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; }
+.filters .filter-chip.active select { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.filter-chip.active::after { background: var(--on-primary); }
+.filter-chip option, .filter-chip optgroup { background: var(--surface); color: var(--text); }
+.filter-status { margin: 0; font-size: 13px; color: var(--muted); }
 
 .trend { margin: 12px 16px 0; padding: 20px; background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
 .trend h2 { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.3; }

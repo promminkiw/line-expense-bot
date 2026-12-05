@@ -29,6 +29,8 @@ Goal: รอผู้ใช้ลองข้อ 6-19 แล้วเลือ�
 - ข้อมูลทดสอบในบัญชีผู้ใช้: เป้า เที่ยวญี่ปุ่น (ออม 500), กระเป๋า บัตรเครดิต (ซ่อน) และ บัญชีเงินเดือนธนาคารกรุงเทพ (ซ่อน), รายการ กาแฟ 60 (บัตรเครดิต)
 
 ## Next
+- [ ] แท็บรายการ: ชิปตัวกรอง + การ์ดรายวัน + ปรับตามรีวิว UI (2026-11-29, branch feat/list-filter-menu ยังไม่ commit): npm test 3254/3254 lint ผ่าน รอผู้ใช้ลองในแอป LINE
+    PR #12 (บันทึกผลสแกน SonarQube) เปิดอยู่ CI ผ่าน รอผู้ใช้ตัดสินเรื่อง merge
 - [ ] SonarQube follow-up เล็กๆ (PR #8 merge แล้ว): sonar-scan.ps1 จบ exit 0 ตอน scanner ล้ม, repo mount แบบ read-write ใน container, test noLineId ใน service.test.js ไม่ assert ว่า logger.error ไม่ถูกเรียก
     void 39 จุด: ฟังก์ชันจับ error จาก API เอง แต่มี 2 ทางที่ reject ได้เมื่อมี bug (render() ใน load ของ goals-panel/bills-panel, runEdit ตอน editing เป็น null) ยอมรับไว้
 - [ ] NLU intents: merge (63c0fbb) และ push แล้ว 2026-11-08 รอผู้ใช้ลองข้อ 18 ในแอป LINE หลัง Render deploy; nlu-eval 43 ข้อ: 42/43 สองรอบ แล้ว 43/43 สองรอบ

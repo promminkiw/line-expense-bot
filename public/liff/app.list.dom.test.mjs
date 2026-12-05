@@ -686,3 +686,95 @@ describe('LIFF swipe hint', () => {
     spy.mockRestore();
   });
 });
+
+describe('LIFF list filter chips', () => {
+  const chip = (id) => byId(id).closest('.filter-chip');
+  const pick = (id, value) => {
+    byId(id).value = value;
+    byId(id).dispatchEvent(new Event('input', { bubbles: true }));
+  };
+
+  it('puts the three filters in one chip row under the search box, with no clear button', async () => {
+    await boot();
+
+    const row = chip('filter-type').parentElement;
+    expect(row.className).toBe('filter-chips');
+    expect(row.previousElementSibling.className).toBe('filter-search');
+    for (const id of ['filter-category', 'filter-wallet']) expect(row.contains(byId(id))).toBe(true);
+    expect(byId('filter-clear')).toBeNull();
+  });
+
+  it('hides the whole wallet chip when there is only one wallet', async () => {
+    await boot();
+
+    expect(chip('filter-wallet').hidden).toBe(true);
+  });
+
+  it('highlights only the chips that are filtering', async () => {
+    await boot();
+
+    pick('filter-type', 'expense');
+    expect(chip('filter-type').classList.contains('active')).toBe(true);
+    expect(chip('filter-category').classList.contains('active')).toBe(false);
+
+    pick('filter-type', '');
+    expect(chip('filter-type').classList.contains('active')).toBe(false);
+  });
+});
+
+describe('LIFF list day cards', () => {
+  it('marks the last row of each day so the card can close there', async () => {
+    await boot();
+
+    const marks = [...byId('list').children].map((item) => `${item.classList[0]}${item.classList.contains('day-end') ? ' end' : ''}`);
+    expect(marks).toEqual(['day', 'row end', 'list-hint', 'day', 'row', 'row end']);
+  });
+});
+
+describe('LIFF list day card details', () => {
+  const pick = (id, value) => {
+    byId(id).value = value;
+    byId(id).dispatchEvent(new Event('input', { bubbles: true }));
+  };
+  const emptyHint = () => document.querySelector('#list .empty-hint').textContent;
+
+  it('puts the swipe hint under the first day card and brings it back after refiltering', async () => {
+    localStorage.clear();
+    await boot();
+    const wrapper = () => byId('swipe-hint').parentElement;
+
+    expect(wrapper().className).toBe('list-hint');
+    expect(wrapper().previousElementSibling.classList.contains('day-end')).toBe(true);
+
+    pick('search', 'ไม่มีแน่นอน');
+    expect(byId('swipe-hint').hidden).toBe(true);
+    pick('search', '');
+    expect(byId('swipe-hint').hidden).toBe(false);
+    expect(wrapper().className).toBe('list-hint');
+  });
+
+  it('keeps the wallet and the note together on the second line', async () => {
+    await boot();
+    const row = document.querySelector('#list .row');
+
+    expect(row.querySelector('.row-note').parentElement.className).toBe('row-sub');
+  });
+
+  it('says what is filtering and how to see everything again', async () => {
+    await boot();
+    pick('search', 'ไม่มีแน่นอน');
+    expect(emptyHint()).toBe('ลบคำค้นเพื่อดูทั้งหมด');
+
+    pick('search', '');
+    pick('filter-type', 'income');
+    pick('filter-category', 'c-food');
+    expect(emptyHint()).toBe('กำลังดู: รายรับ · อาหาร เลือก “ทั้งหมด” ในชิปสีน้ำเงินเพื่อดูทุกรายการ');
+  });
+
+  it('names the single chip to change', async () => {
+    await boot({ overrides: { '/api/transactions': { ...EMPTY_MONTH, transactions: [TRANSACTIONS[0]] } } });
+    pick('filter-type', 'income');
+
+    expect(emptyHint()).toBe('กำลังดู: รายรับ แตะชิป “รายรับ” แล้วเลือก “ทุกประเภท” เพื่อดูทั้งหมด');
+  });
+});
