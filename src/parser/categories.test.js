@@ -146,10 +146,16 @@ describe('toTextCategories', () => {
 });
 
 describe('CATEGORY_ICONS', () => {
-  it('lists 36 unique lowercase keys that fit the database check', () => {
-    expect(CATEGORY_ICONS).toHaveLength(36);
-    expect(new Set(CATEGORY_ICONS).size).toBe(36);
+  it('lists 60 unique lowercase keys that fit the database check', () => {
+    expect(CATEGORY_ICONS).toHaveLength(60);
+    expect(new Set(CATEGORY_ICONS).size).toBe(60);
     for (const key of CATEGORY_ICONS) expect(key).toMatch(/^[a-z]{2,20}$/);
+  });
+
+  it('offers the 24 icons added on 2026-12-06', () => {
+    const added = ['noodle', 'drink', 'alcohol', 'snack', 'delivery', 'motorbike', 'bus', 'train', 'parking', 'repair', 'laundry', 'baby',
+      'book', 'movie', 'subscription', 'haircut', 'dental', 'loan', 'card', 'lottery', 'temple', 'invest', 'interest', 'refund'];
+    expect(added.filter((key) => !CATEGORY_ICONS.includes(key))).toEqual([]);
   });
 
   it('keeps the icons of the default categories', () => {

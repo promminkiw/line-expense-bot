@@ -18,8 +18,12 @@ describe('categoryIconLabel', () => {
   it('labels every icon in both languages', () => {
     for (const { key } of CATEGORY_ICONS) {
       expect(categoryIconLabel('th', key)).toBe(CATEGORY_ICONS.find((icon) => icon.key === key).label);
-      expect(categoryIconLabel('en', key).length).toBeGreaterThan(0);
+      // t() คืนชื่อ key เมื่อไม่มีคำแปล ตรวจแค่ความยาวจึงไม่พอ
+      expect(categoryIconLabel('th', key)).not.toBe(`web.categories.icon.${key}`);
+      expect(categoryIconLabel('en', key)).not.toBe(`web.categories.icon.${key}`);
     }
     expect(categoryIconLabel('en', 'pet')).toBe('Pets');
+    expect(categoryIconLabel('th', 'noodle')).toBe('ก๋วยเตี๋ยว');
+    expect(categoryIconLabel('en', 'temple')).toBe('Merit making');
   });
 });

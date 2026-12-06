@@ -200,7 +200,7 @@ describe('LIFF categories page', () => {
     expect(byId('category-sheet-name').value).toBe('อาหาร');
     expect(byId('category-sheet-hidden-row').hidden).toBe(false);
     expect(byId('category-sheet-icons').querySelector('[aria-pressed="true"]').dataset.icon).toBe('food');
-    expect(byId('category-sheet-icons').querySelectorAll('button')).toHaveLength(36);
+    expect(byId('category-sheet-icons').querySelectorAll('button')).toHaveLength(60);
 
     byId('category-sheet-icons').querySelector('[data-icon="coffee"]').click();
     expect(byId('category-sheet-preview').querySelector('use').getAttribute('href')).toBe('#cat-coffee');
@@ -844,7 +844,7 @@ describe('LIFF categories page in English', () => {
     expect(document.querySelector('.category-sheet-label > span').textContent).toBe('Category name');
     expect(byId('category-sheet-name').value).toBe('Food');
     expect(document.querySelector('.category-icon-field legend').textContent).toBe('Icon');
-    expect(icons).toHaveLength(36);
+    expect(icons).toHaveLength(60);
     expect(icons[0].getAttribute('aria-label')).toBe('Food');
     expect(byId('category-sheet-icons').querySelector('[data-icon="pet"]').getAttribute('aria-label')).toBe('Pets');
     expect(texts('.category-switch-text > *')).toEqual(['Hide this category', "Old entries stay, you just can't pick it anymore"]);
