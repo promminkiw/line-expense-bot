@@ -64,6 +64,7 @@ import { applyTranslations } from './i18n/dom.mjs';
 import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, languageFromTag, t } from './i18n/translate.mjs';
 import { getLang, setLang } from './i18n/current.mjs';
 import { displayCategoryName, displayWalletName } from './i18n/names.mjs';
+import { THEMES, startTheme } from './theme/theme.mjs';
 
 const LANGUAGE_KEY = 'lang';
 
@@ -95,6 +96,34 @@ function renderLanguageRow() {
 }
 renderLanguageRow();
 
+// เข้าถึง localStorage เองก็โยน error ได้ในบางเครื่อง ธีมจึงรับ storage ที่เป็น null ได้
+function themeStorage() {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+const theme = startTheme({
+  doc: document,
+  storage: themeStorage(),
+  media: typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-color-scheme: dark)') : null,
+});
+
+function renderTheme() {
+  document.getElementById('theme-open-sub').textContent = t(getLang(), `web.settings.theme.${theme.get()}`);
+  for (const name of THEMES) document.getElementById(`theme-${name}`).checked = name === theme.get();
+}
+renderTheme();
+
+for (const name of THEMES) {
+  document.getElementById(`theme-${name}`).addEventListener('change', () => {
+    theme.set(name);
+    renderTheme();
+  });
+}
+
 function setLanguage(language) {
   rememberLanguage(language);
   if (language === getLang()) return;
@@ -111,6 +140,7 @@ let languageReloadPending = false;
 // applyTranslations เปลี่ยนแค่ข้อความใน HTML ส่วนที่ JS เขียนไว้แล้วต้องเขียนใหม่เอง
 function relocalize() {
   renderLanguageRow();
+  renderTheme();
   // applyTranslations ทับหัวข้อหน้าด้วยหัวข้อแท็บรายการ จึงต้องตั้งหัวข้อของหน้าที่เปิดอยู่กลับ
   tabController.relabel();
   if (activeSubPage) showSubPageLabels(activeSubPage);
@@ -2378,6 +2408,10 @@ const LANGUAGE_PAGE = {
   render: () => languagePicker.render(),
 };
 languageOpen.addEventListener('click', () => enterSubPage(LANGUAGE_PAGE));
+
+const themeOpen = document.getElementById('theme-open');
+const THEME_PAGE = { ...mePage('panel-theme', 'web.settings.theme.title', themeOpen), render: renderTheme };
+themeOpen.addEventListener('click', () => enterSubPage(THEME_PAGE));
 
 const FRIENDS_PAGE = { ...mePage('panel-friends', 'web.title.friends', els.friendsOpen), render: () => friendsPanel.ensureLoaded() };
 

@@ -440,15 +440,18 @@ describe('style.css notification switches', () => {
 });
 
 describe('style.css list filters', () => {
-  // ชิปต้องเลื่อนในแถวเอง ไม่งั้นดันทั้งหน้าให้เลื่อนแนวนอน
-  it('scrolls the filter chips sideways in one line', () => {
+  // แถวเลื่อนข้างบนมือถือจริงดูเหมือนชิปล้นขอบจอ จึงแบ่งแถวให้ชิปเท่ากันแทน
+  it('fits the filter chips inside the screen in one line', () => {
     expect(declarations('.filter-chips')).toMatch(/display:\s*flex/);
-    expect(declarations('.filter-chips')).toMatch(/overflow-x:\s*auto/);
-    expect(declarations('.filter-chip')).toMatch(/flex:\s*none/);
+    expect(declarations('.filter-chips')).not.toMatch(/overflow-x:\s*auto/);
+    expect(declarations('.filter-chips')).not.toMatch(/margin:\s*0 -16px/);
+    expect(declarations('.filter-chip')).toMatch(/flex:\s*1 1 0/);
+    expect(declarations('.filter-chip')).toMatch(/min-width:\s*0/);
   });
 
-  it('caps a chip so a long option cannot take the whole screen', () => {
-    expect(declarations('.filters .filter-chip select')).toMatch(/max-width:\s*200px/);
+  it('cuts a long option with an ellipsis instead of widening the chip', () => {
+    expect(declarations('.filter-chip')).toMatch(/max-width:\s*200px/);
+    expect(declarations('.filters .filter-chip select')).toMatch(/(^|;)\s*width:\s*100%/);
     expect(declarations('.filters .filter-chip select')).toMatch(/text-overflow:\s*ellipsis/);
   });
 
@@ -542,8 +545,8 @@ describe('style.css goals tab', () => {
   it('paints the summary card in the brand colours', () => {
     const rule = declarations('.goals-hero');
 
-    expect(rule).toMatch(/background:\s*var\(--primary\)/);
-    expect(rule).toMatch(/color:\s*var\(--on-primary\)/);
+    expect(rule).toMatch(/background:\s*var\(--brand-surface\)/);
+    expect(rule).toMatch(/color:\s*var\(--on-brand-surface\)/);
     expect(declarations('.goals-hero-lead')).toMatch(/color:\s*var\(--on-brand-muted\)/);
     expect(declarations('.goals-hero-foot')).toMatch(/color:\s*var\(--on-brand-muted\)/);
   });
@@ -657,10 +660,6 @@ describe('style.css list day card details', () => {
     expect(declarations('.row-sub')).toMatch(/white-space:\s*nowrap/);
   });
 
-  it('fades the chip row at the right edge', () => {
-    expect(declarations('.filter-chips')).toMatch(/mask:\s*linear-gradient/);
-  });
-
   it('speaks English on the balance card in English', () => {
     expect(declarations('html:lang(en) .stat-cards .stat.balance .stat-label::before')).toMatch(/content:\s*"Quick check: "/);
   });
@@ -687,5 +686,23 @@ describe('style.css today card layout', () => {
   it('shrinks the spent figure with its length', () => {
     expect(declarations('.today-spent')).toMatch(/font-size:\s*clamp\(.*var\(--amount-chars/);
     expect(declarations('.today-left')).toMatch(/container-type:\s*inline-size/);
+  });
+});
+
+describe('style.css dark theme', () => {
+  // ในโหมดมืด on-primary เป็นสีเข้ม ตัวอักษรบนพื้นแบรนด์ผืนใหญ่ต้องใช้ on-brand-surface
+  it('writes the balance on the brand card in the brand-surface text colour', () => {
+    expect(declarations('.balance-value')).toMatch(/color:\s*var\(--on-brand-surface\)/);
+  });
+
+  // พื้นแผ่นกับพื้นหลังโหมดมืดต่างกันน้อย และฉากหลังมืดอยู่แล้ว ต้องมีขอบและฉากคลุมที่เข้มกว่าเดิม
+  it('outlines sheets and dialogs in dark mode', () => {
+    expect(declarations(':root[data-theme="dark"] dialog')).toMatch(/border:\s*1px solid var\(--border\)/);
+    expect(declarations(':root[data-theme="dark"] dialog::backdrop')).toMatch(/background:\s*rgba\(0, 0, 0, 0\.7\)/);
+  });
+
+  // QR ต้องมีขอบเงียบสีขาวเสมอ ไม่งั้นบางแอปสแกนไม่ติดตอนโหมดมืด
+  it('keeps a white quiet zone around the friend QR', () => {
+    expect(declarations('.friend-qr')).toMatch(/background:\s*var\(--qr-bg\)/);
   });
 });

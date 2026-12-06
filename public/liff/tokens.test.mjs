@@ -11,7 +11,12 @@ function parseVars(text) {
   return vars;
 }
 
-const vars = parseVars(css);
+// ชุดสีมืดอยู่ใน block แยก ถ้า parse ทั้งไฟล์รวดเดียว ค่ามืดจะทับค่าสว่าง
+const DARK_SELECTOR = ':root[data-theme="dark"]';
+const darkStart = css.indexOf(DARK_SELECTOR);
+const darkCss = darkStart === -1 ? '' : css.slice(darkStart, css.indexOf('}', darkStart) + 1);
+const vars = parseVars(darkStart === -1 ? css : css.slice(0, darkStart));
+const darkVars = parseVars(darkCss);
 
 function luminance(hex) {
   const [r, g, b] = [1, 3, 5]
@@ -41,7 +46,8 @@ const TEXT_PAIRS = [
   ['notice-text', 'notice-bg'],
   ['on-cta', 'cta'],
   ['on-cta', 'cta-pressed'],
-  ['on-brand-muted', 'primary'],
+  ['on-brand-muted', 'brand-surface'],
+  ['on-brand-surface', 'brand-surface'],
   ['brand-dark', 'brand-soft'],
   ['muted', 'brand-soft'],
   ['muted', 'disabled-bg'],
@@ -63,13 +69,15 @@ const TEXT_PAIRS = [
 // คู่ที่ไม่ใช่ข้อความ (เส้นขอบปุ่ม แท่งสีเตือน) ต้อง >= 3
 const UI_PAIRS = [
   ['outline', 'surface'],
-  ['cta', 'primary'],
+  ['cta', 'brand-surface'],
   // สีหมวดในแถบสรุป S5 ต้องเห็นได้บนการ์ดขาว
   ...[1, 2, 3, 4, 5, 6].map((n) => [`chart-${n}`, 'surface']),
 ];
 
-it('does not define a dark theme', () => {
+// JS แปลง ตามเครื่อง เป็น data-theme เอง CSS จึงมีชุดมืดชุดเดียว ไม่ซ้ำใน media query
+it('keeps one dark set, chosen by data-theme', () => {
   expect(css).not.toContain('prefers-color-scheme');
+  expect(darkCss).toMatch(/color-scheme:\s*dark/);
 });
 
 describe('tokens', () => {
@@ -86,4 +94,30 @@ describe('tokens', () => {
   it.each(UI_PAIRS)('ui pair %s on %s has at least 3:1', (fg, bg) => {
     expect(contrast(vars[fg], vars[bg])).toBeGreaterThanOrEqual(3);
   });
+});
+
+describe('dark tokens', () => {
+  it('defines every light color in dark too', () => {
+    for (const name of Object.keys(vars)) {
+      expect(darkVars[name], `missing dark --${name}`).toBeDefined();
+    }
+  });
+
+  it.each(TEXT_PAIRS)('dark text pair %s on %s has AA contrast', (fg, bg) => {
+    expect(contrast(darkVars[fg], darkVars[bg])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(UI_PAIRS)('dark ui pair %s on %s has at least 3:1', (fg, bg) => {
+    expect(contrast(darkVars[fg], darkVars[bg])).toBeGreaterThanOrEqual(3);
+  });
+});
+
+it('keeps the QR background white in both themes', () => {
+  expect(vars['qr-bg']).toBe('#ffffff');
+  expect(darkVars['qr-bg']).toBe('#ffffff');
+});
+
+// ขอบการ์ดและแถวที่กดได้ในโหมดมืด ต้องเห็นบนพื้นการ์ดชัดพอ (ชุดแรก 1.38 แทบมองไม่เห็น)
+it('keeps dark borders visible on cards', () => {
+  expect(contrast(darkVars.border, darkVars.surface)).toBeGreaterThanOrEqual(1.8);
 });

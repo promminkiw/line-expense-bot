@@ -18,6 +18,11 @@
   --cta-pressed: #f2c716;
   --on-cta: #111111;
   --on-brand-muted: #dbe6fa;
+  /* พื้นสีแบรนด์ผืนใหญ่ (แถบหัว การ์ด hero) แยกจาก --primary เพราะโหมดมืดต้องให้ primary สว่างไว้อ่านบนพื้นมืด แต่พื้นผืนใหญ่ต้องเข้ม */
+  --brand-surface: #1157c5;
+  --on-brand-surface: #ffffff;
+  /* QR ต้องพื้นขาวทั้งสองธีม ให้แอปสแกนอ่านขอบเงียบได้ */
+  --qr-bg: #ffffff;
   --disabled-bg: #e3e8f2;
   --income: #1d7a35;
   --income-soft: #e6f4ea;
@@ -70,4 +75,67 @@
   --shadow-nav: 0 -2px 12px rgba(15, 23, 42, 0.08);
   --tap: 44px;
   --tap-cta: 48px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b1220;
+  --surface: #151e30;
+  --text: #e8edf7;
+  --muted: #a3aec2;
+  --border: #3a4a6b;
+  --track: #26324a;
+  --skeleton: #1e293d;
+  --outline: #7d8ba6;
+  --primary: #7fb0ff;
+  --on-primary: #0b1220;
+  --brand-dark: #a9c8ff;
+  --brand-soft: #1b2b4a;
+  --cta: #ffde59;
+  --cta-pressed: #f2c716;
+  --on-cta: #111111;
+  --on-brand-muted: #c8d6f0;
+  --brand-surface: #1a3d7c;
+  --on-brand-surface: #ffffff;
+  --qr-bg: #ffffff;
+  --disabled-bg: #222c40;
+  --income: #5fd17d;
+  --income-soft: #13301f;
+  --danger: #ff6b6b;
+  --on-danger: #0b1220;
+  --warn: #ffa25c;
+  --notice-bg: #3a2f0a;
+  --notice-text: #ffe28a;
+  --danger-soft: #3a1418;
+  --danger-text: #ff8a8a;
+  --income-text: #6fdc8c;
+  --warn-text: #ffb47a;
+  --chart-1: #7fb0ff;
+  --chart-2: #f0a040;
+  --chart-3: #ff7a7f;
+  --chart-4: #5fd17d;
+  --chart-5: #b49bff;
+  --chart-6: #3fc6dd;
+  --trend-income: #3a5a8f;
+  --bar-track: #26324a;
+  --cat-food-fg: #7fb0ff;
+  --cat-food-bg: #1b2b4a;
+  --cat-transport-fg: #7fb0ff;
+  --cat-transport-bg: #1b2b4a;
+  --cat-shopping-fg: #7fb0ff;
+  --cat-shopping-bg: #1b2b4a;
+  --cat-bill-fg: #7fb0ff;
+  --cat-bill-bg: #1b2b4a;
+  --cat-health-fg: #7fb0ff;
+  --cat-health-bg: #1b2b4a;
+  --cat-fun-fg: #7fb0ff;
+  --cat-fun-bg: #1b2b4a;
+  --cat-salary-fg: #5fd17d;
+  --cat-salary-bg: #13301f;
+  --cat-side-fg: #5fd17d;
+  --cat-side-bg: #13301f;
+  --cat-receipt-fg: #7fb0ff;
+  --cat-receipt-bg: #1b2b4a;
+  --cat-other-fg: #7fb0ff;
+  --cat-other-bg: #1b2b4a;
 }

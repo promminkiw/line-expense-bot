@@ -31,11 +31,14 @@ const MAX_TOTAL_CATEGORIES = 100;
 
 // ไอคอนที่ผู้ใช้เลือกให้หมวดได้ ต้องตรงกับ public/liff/categories/category-icons.mjs (มีเทสต์ผูกไว้)
 const CATEGORY_ICONS = [
-  'food', 'coffee', 'shopping', 'grocery', 'clothes', 'beauty', 'pet', 'gift',
-  'bill', 'home', 'electric', 'water', 'internet', 'phone', 'insurance', 'tax',
-  'transport', 'car', 'fuel', 'travel', 'health', 'medicine', 'fitness', 'family',
-  'fun', 'game', 'music', 'education', 'donation', 'receipt', 'other',
-  'salary', 'side', 'savings', 'bonus', 'sale',
+  'food', 'coffee', 'noodle', 'drink', 'alcohol', 'snack', 'delivery', 'grocery',
+  'shopping', 'clothes', 'beauty', 'haircut', 'pet', 'gift',
+  'bill', 'home', 'repair', 'laundry', 'electric', 'water', 'internet', 'phone', 'subscription', 'insurance', 'tax', 'loan', 'card',
+  'transport', 'car', 'motorbike', 'bus', 'train', 'fuel', 'parking', 'travel',
+  'health', 'medicine', 'dental', 'fitness', 'family', 'baby',
+  'fun', 'movie', 'game', 'music', 'book', 'education', 'lottery', 'donation', 'temple',
+  'receipt', 'other',
+  'salary', 'side', 'savings', 'invest', 'interest', 'bonus', 'sale', 'refund',
 ];
 
 function isSystemCategory(type, name) {

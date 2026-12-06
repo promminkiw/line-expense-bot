@@ -5,7 +5,7 @@ body { margin: 0; font-family: system-ui, "Leelawadee UI", Tahoma, sans-serif; l
 /* ตัวตัดคำไทยของ browser อาจตัดกลางคำที่ไม่รู้จัก จึงห่อคู่คำไว้ไม่ให้ขึ้นบรรทัดใหม่ */
 .nowrap { white-space: nowrap; }
 .top-sticky { position: sticky; top: 0; z-index: 5; background: var(--bg); }
-.bar { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: max(10px, env(safe-area-inset-top)) 16px 12px; background: var(--primary); color: var(--on-primary); border-radius: 0 0 var(--radius-card) var(--radius-card); }
+.bar { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: max(10px, env(safe-area-inset-top)) 16px 12px; background: var(--brand-surface); color: var(--on-brand-surface); border-radius: 0 0 var(--radius-card) var(--radius-card); }
 .bar h1 { flex: 1; min-width: 0; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 20px; font-weight: 800; line-height: 1.3; }
 @media (max-width: 389px) { .bar h1 { font-size: 18px; } }
 .bar-mascot { flex: none; width: 44px; height: 44px; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface); }
@@ -36,6 +36,10 @@ body { margin: 0; font-family: system-ui, "Leelawadee UI", Tahoma, sans-serif; l
 .row.income .amount { color: var(--income); }
 dialog { width: 100%; max-width: 480px; margin: auto auto 0; padding: 24px 20px calc(20px + env(safe-area-inset-bottom)); max-height: 90vh; max-height: 92dvh; overflow-y: auto; border: none; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; background: var(--surface); color: var(--text); }
 dialog::backdrop { background: rgba(15, 23, 42, 0.55); }
+/* โหมดมืด: พื้นแผ่นกับพื้นหลังต่างกันน้อย และฉากหลังมืดอยู่แล้ว ฉากคลุมเดิมแทบไม่เปลี่ยนอะไร จึงต้องมีขอบและฉากคลุมที่เข้มกว่า
+   selector นี้ชนะ dialog.budget-sheet ที่ตั้ง border: none ไว้ */
+:root[data-theme="dark"] dialog { border: 1px solid var(--border); }
+:root[data-theme="dark"] dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
 dialog h2 { margin: 0 0 4px; font-size: 20px; font-weight: 800; line-height: 1.3; }
 dialog label { display: block; margin-top: 12px; font-size: 14px; font-weight: 700; color: var(--text); }
 dialog input, dialog select { display: block; width: 100%; min-height: 48px; margin-top: 4px; padding: 10px 14px; font-size: 16px; font-weight: 400; color: var(--text); background: var(--surface); border: 1.5px solid var(--outline); border-radius: var(--radius-input); }
@@ -101,13 +105,13 @@ dialog input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 .recurring-rows { list-style: none; margin: 4px 0 0; padding: 0; }
 .goals-page { margin: 12px 16px 0; }
 .goals-page h2 { margin: 0 4px; font-size: 22px; font-weight: 800; line-height: 1.3; }
-.goals-hero { margin-top: 12px; padding: 20px; background: var(--primary); color: var(--on-primary); border-radius: 24px; box-shadow: var(--shadow-card); }
+.goals-hero { margin-top: 12px; padding: 20px; background: var(--brand-surface); color: var(--on-brand-surface); border-radius: 24px; box-shadow: var(--shadow-card); }
 .goals-hero p { margin: 0; }
 .goals-hero-lead { font-size: 14px; color: var(--on-brand-muted); }
 .goals-hero-value { margin-top: 2px; font-size: 34px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .goals-hero-unit { font-size: 16px; font-weight: 600; }
 .goals-hero-track { height: 10px; margin-top: 14px; border-radius: 5px; background: rgba(255, 255, 255, 0.28); overflow: hidden; }
-.goals-hero-fill { display: block; height: 100%; background: var(--on-primary); }
+.goals-hero-fill { display: block; height: 100%; background: var(--on-brand-surface); }
 .goals-hero-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; margin-top: 8px; font-size: 13px; color: var(--on-brand-muted); }
 .goal-rows { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .goals-closed .goal-rows { margin-top: 0; }
@@ -234,7 +238,7 @@ main#app.bills-page { padding-bottom: calc(16px + env(safe-area-inset-bottom)); 
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
 
-.stat-cards { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 14px; align-items: start; margin: 12px 16px 0; padding: 16px; background: var(--primary); color: var(--on-primary); border-radius: var(--radius-card); }
+.stat-cards { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 14px; align-items: start; margin: 12px 16px 0; padding: 16px; background: var(--brand-surface); color: var(--on-brand-surface); border-radius: var(--radius-card); }
 /* มาสคอตเป็น pseudo element จึงไม่ต้องแก้ HTML และ screen reader ไม่อ่านซ้ำ */
 .stat-cards::before { content: ""; grid-row: 1 / 3; width: 64px; height: 64px; margin-top: 8px; border-radius: 50%; background: url(assets/mascot.webp) center / cover; box-shadow: 0 0 0 3px var(--surface); }
 .stat-cards .stat.balance { position: relative; min-width: 0; container-type: inline-size; padding: 10px 14px 12px; background: var(--surface); color: var(--text); border-radius: 20px 20px 20px 6px; }
@@ -363,11 +367,12 @@ dialog.budget-confirm[open] { animation: pop-in 0.26s cubic-bezier(0.34, 1.56, 0
 .filter-search { position: relative; }
 .filter-search .icon { position: absolute; left: 16px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
 .filters .filter-search input { width: 100%; box-sizing: border-box; padding-left: 44px; }
-/* ชิปเลื่อนได้ถึงขอบจอ margin ติดลบชดเชยระยะขอบของ .filters ส่วน padding กันวง focus โดนตัด */
-.filter-chips { display: flex; align-items: center; gap: 8px; margin: 0 -16px; padding: 4px 28px 4px 16px; overflow-x: auto; scrollbar-width: none; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 24px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 24px), transparent); }
-.filter-chip { position: relative; flex: none; }
-.filters .filter-chip select { -webkit-appearance: none; appearance: none; field-sizing: content; max-width: 200px; padding: 8px 38px 8px 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 700; }
-.filter-chip::after { content: ""; position: absolute; right: 14px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%) rotate(90deg); pointer-events: none; background: var(--muted); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* ชิปแบ่งแถวเท่ากันแทนการเลื่อนข้าง เพราะบนมือถือจริงชิปตัวท้ายดูล้นขอบจอ และ Safari ไม่รองรับ field-sizing
+   select จึงกว้างเท่าตัวเลือกที่ยาวสุด ถ้าหดตามเนื้อหาชิปข้อความสั้นจะโดนตัดก่อน; padding กันวง focus โดนตัด */
+.filter-chips { display: flex; align-items: center; gap: 6px; padding: 4px 0; }
+.filter-chip { position: relative; flex: 1 1 0; min-width: 0; max-width: 200px; }
+.filters .filter-chip select { -webkit-appearance: none; appearance: none; width: 100%; padding: 8px 26px 8px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 700; }
+.filter-chip::after { content: ""; position: absolute; right: 9px; top: 50%; width: 13px; height: 13px; transform: translateY(-50%) rotate(90deg); pointer-events: none; background: var(--muted); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; }
 .filters .filter-chip.active select { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 .filter-chip.active::after { background: var(--on-primary); }
 .filter-chip option, .filter-chip optgroup { background: var(--surface); color: var(--text); }
@@ -392,15 +397,15 @@ dialog.budget-confirm[open] { animation: pop-in 0.26s cubic-bezier(0.34, 1.56, 0
 .legend.income::before { background: var(--trend-income); box-shadow: inset 0 0 0 1.5px var(--primary); }
 .legend.expense::before { background: var(--primary); }
 .profile-card { margin: 12px 16px 0; }
-.profile-head { display: flex; align-items: center; gap: 12px; padding: 20px 20px 4px; background: var(--primary); color: var(--on-primary); border-radius: var(--radius-card) var(--radius-card) 0 0; }
+.profile-head { display: flex; align-items: center; gap: 12px; padding: 20px 20px 4px; background: var(--brand-surface); color: var(--on-brand-surface); border-radius: var(--radius-card) var(--radius-card) 0 0; }
 .profile-avatar { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 56px; height: 56px; border-radius: 50%; font-size: 24px; font-weight: 800; background: var(--surface); color: var(--primary); box-shadow: 0 0 0 3px var(--cta); }
 /* รูปทับอักษรแรกไว้ ระหว่างโหลดหรือโหลดไม่ได้ยังเห็นอักษรแรก */
 .profile-avatar-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .profile-name { margin: 0; font-size: 18px; font-weight: 800; overflow-wrap: anywhere; }
 .profile-since { margin: 2px 0 0; font-size: 13px; color: var(--on-brand-muted); }
-.balance-card { display: flex; flex-direction: column; gap: 4px; margin-top: 0; padding: 20px; background: var(--primary); color: var(--on-primary); border-radius: 0 0 var(--radius-card) var(--radius-card); }
+.balance-card { display: flex; flex-direction: column; gap: 4px; margin-top: 0; padding: 20px; background: var(--brand-surface); color: var(--on-brand-surface); border-radius: 0 0 var(--radius-card) var(--radius-card); }
 .balance-card .stat-label { color: var(--on-brand-muted); }
-.balance-value { font-size: 40px; font-weight: 800; line-height: 1.15; letter-spacing: -0.5px; color: var(--on-primary); overflow-wrap: anywhere; }
+.balance-value { font-size: 40px; font-weight: 800; line-height: 1.15; letter-spacing: -0.5px; color: var(--on-brand-surface); overflow-wrap: anywhere; }
 .balance-value.negative { align-self: flex-start; padding: 2px 14px; background: var(--surface); color: var(--danger); border-radius: var(--radius-input); }
 .balance-note { font-size: 13px; color: var(--on-brand-muted); }
 .profile-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 12px; padding: 20px; background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
@@ -450,7 +455,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .friend-code-card .stat-label { color: var(--muted); }
 .friend-code { font-size: 28px; font-weight: 800; letter-spacing: 2px; color: var(--brand-dark); font-variant-numeric: tabular-nums; }
 .friend-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.friend-qr { width: 200px; max-width: 100%; margin-top: 12px; padding: 8px; background: var(--surface); border: 1.5px solid var(--outline); border-radius: var(--radius-input); }
+.friend-qr { width: 200px; max-width: 100%; margin-top: 12px; padding: 8px; background: var(--qr-bg); border: 1.5px solid var(--outline); border-radius: var(--radius-input); }
 .friend-qr svg { display: block; width: 100%; height: auto; }
 .friend-add { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 16px; }
 .friend-add label { grid-column: 1 / -1; font-size: 14px; }
@@ -482,14 +487,14 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .wallet-add .error { grid-column: 1 / -1; margin: 0; }
 .wallet-add .error:empty { display: none; }
 #friend-dialog .error:empty { display: none; }
-.bills-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; padding: 4px 16px 20px; background: var(--primary); color: var(--on-primary); border-radius: 0 0 var(--radius-sheet) var(--radius-sheet); }
+.bills-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; padding: 4px 16px 20px; background: var(--brand-surface); color: var(--on-brand-surface); border-radius: 0 0 var(--radius-sheet) var(--radius-sheet); }
 .bills-hero-title { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.3; }
 .bills-hero-sub { margin: 4px 0 0; font-size: 14px; color: var(--on-brand-muted); }
 .bills-hero-mascot { width: 72px; height: 72px; border-radius: 50%; }
 .bills-toolbar { display: flex; justify-content: flex-start; grid-column: 1 / -1; margin: 0; }
 main#app.bills-page .bar { border-radius: 0; }
 main#app.bills-page .bar-mascot { display: none; }
-main#app.bills-page .top-sticky { background: var(--primary); }
+main#app.bills-page .top-sticky { background: var(--brand-surface); }
 main#app.bills-page #banner, main#app.bills-page #banner-retry { margin-bottom: 8px; }
 main#app.bills-page .bar h1 { flex: 0 1 auto; margin: 0 -16px 0 auto; padding: 6px 24px 6px 28px; border-radius: 9999px 0 0 9999px; background: var(--cta); color: var(--on-cta); font-size: 20px; font-weight: 800; }
 .bills-status { margin: 8px 16px 0; overflow-wrap: anywhere; }
@@ -599,8 +604,8 @@ main#app.bills-page .bar h1 { flex: 0 1 auto; margin: 0 -16px 0 auto; padding: 6
 .menu-row-title { font-size: 16px; font-weight: 700; }
 .menu-row-sub { font-size: 13px; color: var(--muted); }
 .menu-row-chevron { flex: none; width: 20px; height: 20px; color: var(--muted); }
-.bar-back { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; margin-left: -8px; padding: 0; border: none; border-radius: 50%; background: none; color: var(--on-primary); cursor: pointer; }
-.bar-home { display: inline-flex; align-items: center; gap: 4px; flex: none; min-height: 44px; margin-left: -8px; padding: 0 12px 0 4px; border-radius: 9999px; color: var(--on-primary); font-size: 15px; font-weight: 700; text-decoration: none; }
+.bar-back { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; margin-left: -8px; padding: 0; border: none; border-radius: 50%; background: none; color: var(--on-brand-surface); cursor: pointer; }
+.bar-home { display: inline-flex; align-items: center; gap: 4px; flex: none; min-height: 44px; margin-left: -8px; padding: 0 12px 0 4px; border-radius: 9999px; color: var(--on-brand-surface); font-size: 15px; font-weight: 700; text-decoration: none; }
 .bar-home .icon { width: 24px; height: 24px; }
 .bar-home:active, .bar-back:active { background: rgba(255, 255, 255, 0.18); }
 main#app.sub-page .bar-mascot { display: none; }
@@ -668,7 +673,7 @@ main#app.sub-page { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
 .level-warn { --level: var(--warn); --level-text: var(--warn-text); }
 .level-over { --level: var(--danger); --level-text: var(--danger-text); }
 .budgets-page { padding-bottom: 4px; }
-.budget-hero { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 14px; align-items: start; margin: 12px 16px 0; padding: 16px; background: var(--primary); color: var(--on-primary); border-radius: var(--radius-card); }
+.budget-hero { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 14px; align-items: start; margin: 12px 16px 0; padding: 16px; background: var(--brand-surface); color: var(--on-brand-surface); border-radius: var(--radius-card); }
 .budget-hero::before { content: ""; width: 64px; height: 64px; margin-top: 4px; border-radius: 50%; background: url(assets/mascot.webp) center / cover; box-shadow: 0 0 0 3px var(--surface); }
 .budget-hero-bubble { position: relative; padding: 10px 14px 12px; background: var(--surface); color: var(--text); border-radius: 20px 20px 20px 6px; }
 .budget-hero-bubble::before { content: ""; position: absolute; left: -10px; top: 24px; border-style: solid; border-width: 8px 10px 8px 0; border-color: transparent var(--surface) transparent transparent; }
