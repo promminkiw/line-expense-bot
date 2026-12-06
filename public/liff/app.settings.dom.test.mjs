@@ -291,6 +291,14 @@ describe('LIFF theme picker', () => {
     expect(byId('theme-dark').checked).toBe(true);
   });
 
+  // ผู้ใช้อังกฤษที่เปิดครั้งแรกยังไม่มีภาษาใน storage หน้าบูตเป็นไทยก่อน แล้วค่อยสลับตาม server
+  it('relabels the theme row when the language arrives from the server', async () => {
+    await boot({ overrides: { '/api/settings': { weeklySummary: false, dailyReminder: false, language: 'en' } } });
+    await settle();
+
+    expect(byId('theme-open-sub').textContent).toBe(en['web.settings.theme.light']);
+  });
+
   it('labels the theme page in English', async () => {
     localStorage.setItem('lang', 'en');
     await openPicker({ overrides: { '/api/settings': { weeklySummary: false, dailyReminder: false, language: 'en' } } });

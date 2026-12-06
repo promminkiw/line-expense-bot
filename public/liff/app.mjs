@@ -140,6 +140,7 @@ let languageReloadPending = false;
 // applyTranslations เปลี่ยนแค่ข้อความใน HTML ส่วนที่ JS เขียนไว้แล้วต้องเขียนใหม่เอง
 function relocalize() {
   renderLanguageRow();
+  renderTheme();
   // applyTranslations ทับหัวข้อหน้าด้วยหัวข้อแท็บรายการ จึงต้องตั้งหัวข้อของหน้าที่เปิดอยู่กลับ
   tabController.relabel();
   if (activeSubPage) showSubPageLabels(activeSubPage);
