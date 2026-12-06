@@ -111,3 +111,13 @@ describe('dark tokens', () => {
     expect(contrast(darkVars[fg], darkVars[bg])).toBeGreaterThanOrEqual(3);
   });
 });
+
+it('keeps the QR background white in both themes', () => {
+  expect(vars['qr-bg']).toBe('#ffffff');
+  expect(darkVars['qr-bg']).toBe('#ffffff');
+});
+
+// ขอบการ์ดและแถวที่กดได้ในโหมดมืด ต้องเห็นบนพื้นการ์ดชัดพอ (ชุดแรก 1.38 แทบมองไม่เห็น)
+it('keeps dark borders visible on cards', () => {
+  expect(contrast(darkVars.border, darkVars.surface)).toBeGreaterThanOrEqual(1.8);
+});

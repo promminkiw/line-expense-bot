@@ -36,6 +36,10 @@ body { margin: 0; font-family: system-ui, "Leelawadee UI", Tahoma, sans-serif; l
 .row.income .amount { color: var(--income); }
 dialog { width: 100%; max-width: 480px; margin: auto auto 0; padding: 24px 20px calc(20px + env(safe-area-inset-bottom)); max-height: 90vh; max-height: 92dvh; overflow-y: auto; border: none; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; background: var(--surface); color: var(--text); }
 dialog::backdrop { background: rgba(15, 23, 42, 0.55); }
+/* โหมดมืด: พื้นแผ่นกับพื้นหลังต่างกันน้อย และฉากหลังมืดอยู่แล้ว ฉากคลุมเดิมแทบไม่เปลี่ยนอะไร จึงต้องมีขอบและฉากคลุมที่เข้มกว่า
+   selector นี้ชนะ dialog.budget-sheet ที่ตั้ง border: none ไว้ */
+:root[data-theme="dark"] dialog { border: 1px solid var(--border); }
+:root[data-theme="dark"] dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
 dialog h2 { margin: 0 0 4px; font-size: 20px; font-weight: 800; line-height: 1.3; }
 dialog label { display: block; margin-top: 12px; font-size: 14px; font-weight: 700; color: var(--text); }
 dialog input, dialog select { display: block; width: 100%; min-height: 48px; margin-top: 4px; padding: 10px 14px; font-size: 16px; font-weight: 400; color: var(--text); background: var(--surface); border: 1.5px solid var(--outline); border-radius: var(--radius-input); }
@@ -401,7 +405,7 @@ dialog.budget-confirm[open] { animation: pop-in 0.26s cubic-bezier(0.34, 1.56, 0
 .profile-since { margin: 2px 0 0; font-size: 13px; color: var(--on-brand-muted); }
 .balance-card { display: flex; flex-direction: column; gap: 4px; margin-top: 0; padding: 20px; background: var(--brand-surface); color: var(--on-brand-surface); border-radius: 0 0 var(--radius-card) var(--radius-card); }
 .balance-card .stat-label { color: var(--on-brand-muted); }
-.balance-value { font-size: 40px; font-weight: 800; line-height: 1.15; letter-spacing: -0.5px; color: var(--on-primary); overflow-wrap: anywhere; }
+.balance-value { font-size: 40px; font-weight: 800; line-height: 1.15; letter-spacing: -0.5px; color: var(--on-brand-surface); overflow-wrap: anywhere; }
 .balance-value.negative { align-self: flex-start; padding: 2px 14px; background: var(--surface); color: var(--danger); border-radius: var(--radius-input); }
 .balance-note { font-size: 13px; color: var(--on-brand-muted); }
 .profile-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 12px; padding: 20px; background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
@@ -451,7 +455,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .friend-code-card .stat-label { color: var(--muted); }
 .friend-code { font-size: 28px; font-weight: 800; letter-spacing: 2px; color: var(--brand-dark); font-variant-numeric: tabular-nums; }
 .friend-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.friend-qr { width: 200px; max-width: 100%; margin-top: 12px; padding: 8px; background: var(--surface); border: 1.5px solid var(--outline); border-radius: var(--radius-input); }
+.friend-qr { width: 200px; max-width: 100%; margin-top: 12px; padding: 8px; background: var(--qr-bg); border: 1.5px solid var(--outline); border-radius: var(--radius-input); }
 .friend-qr svg { display: block; width: 100%; height: auto; }
 .friend-add { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 16px; }
 .friend-add label { grid-column: 1 / -1; font-size: 14px; }

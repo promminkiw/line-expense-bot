@@ -688,3 +688,21 @@ describe('style.css today card layout', () => {
     expect(declarations('.today-left')).toMatch(/container-type:\s*inline-size/);
   });
 });
+
+describe('style.css dark theme', () => {
+  // ในโหมดมืด on-primary เป็นสีเข้ม ตัวอักษรบนพื้นแบรนด์ผืนใหญ่ต้องใช้ on-brand-surface
+  it('writes the balance on the brand card in the brand-surface text colour', () => {
+    expect(declarations('.balance-value')).toMatch(/color:\s*var\(--on-brand-surface\)/);
+  });
+
+  // พื้นแผ่นกับพื้นหลังโหมดมืดต่างกันน้อย และฉากหลังมืดอยู่แล้ว ต้องมีขอบและฉากคลุมที่เข้มกว่าเดิม
+  it('outlines sheets and dialogs in dark mode', () => {
+    expect(declarations(':root[data-theme="dark"] dialog')).toMatch(/border:\s*1px solid var\(--border\)/);
+    expect(declarations(':root[data-theme="dark"] dialog::backdrop')).toMatch(/background:\s*rgba\(0, 0, 0, 0\.7\)/);
+  });
+
+  // QR ต้องมีขอบเงียบสีขาวเสมอ ไม่งั้นบางแอปสแกนไม่ติดตอนโหมดมืด
+  it('keeps a white quiet zone around the friend QR', () => {
+    expect(declarations('.friend-qr')).toMatch(/background:\s*var\(--qr-bg\)/);
+  });
+});
