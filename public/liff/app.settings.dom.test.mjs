@@ -243,6 +243,63 @@ describe('LIFF language picker', () => {
   });
 });
 
+describe('LIFF theme picker', () => {
+  const openPicker = async (options) => {
+    await boot(options);
+    clickTab('profile');
+    await settle();
+    byId('theme-open').click();
+    await settle();
+  };
+  const choose = async (theme) => {
+    byId(`theme-${theme}`).checked = true;
+    byId(`theme-${theme}`).dispatchEvent(new Event('change'));
+    await settle();
+  };
+
+  // ธีมไม่ต้องรอ server แถวจึงกดได้ทันที ไม่เหมือนแถวภาษา
+  it('opens the theme page right away with light checked', async () => {
+    await boot({ holdInit: true });
+    expect(byId('theme-open').disabled).toBe(false);
+    clickTab('profile');
+    byId('theme-open').click();
+    await settle();
+
+    expect(byId('panel-theme').hidden).toBe(false);
+    expect(byId('page-title').textContent).toBe(th['web.settings.theme.title']);
+    expect(byId('theme-light').checked).toBe(true);
+    expect(byId('theme-open-sub').textContent).toBe(th['web.settings.theme.light']);
+    expect(byId('theme-group').getAttribute('aria-labelledby')).toBe('theme-title');
+  });
+
+  it('checks the saved theme', async () => {
+    localStorage.setItem('theme', 'system');
+    await openPicker();
+
+    expect(byId('theme-system').checked).toBe(true);
+    expect(byId('theme-open-sub').textContent).toBe(th['web.settings.theme.system']);
+  });
+
+  it('switches to dark and remembers it', async () => {
+    await openPicker();
+
+    await choose('dark');
+
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(localStorage.getItem('theme')).toBe('dark');
+    expect(byId('theme-open-sub').textContent).toBe(th['web.settings.theme.dark']);
+    expect(byId('theme-dark').checked).toBe(true);
+  });
+
+  it('labels the theme page in English', async () => {
+    localStorage.setItem('lang', 'en');
+    await openPicker({ overrides: { '/api/settings': { weeklySummary: false, dailyReminder: false, language: 'en' } } });
+
+    expect(byId('theme-title').textContent).toBe(en['web.settings.theme.title']);
+    expect(byId('theme-dark-label').textContent).toBe(en['web.settings.theme.dark']);
+  });
+});
+
 describe('LIFF language picker gating and reload target', () => {
   it('keeps the row disabled until the api is ready', async () => {
     await boot({ holdInit: true });
