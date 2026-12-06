@@ -545,8 +545,8 @@ describe('style.css goals tab', () => {
   it('paints the summary card in the brand colours', () => {
     const rule = declarations('.goals-hero');
 
-    expect(rule).toMatch(/background:\s*var\(--primary\)/);
-    expect(rule).toMatch(/color:\s*var\(--on-primary\)/);
+    expect(rule).toMatch(/background:\s*var\(--brand-surface\)/);
+    expect(rule).toMatch(/color:\s*var\(--on-brand-surface\)/);
     expect(declarations('.goals-hero-lead')).toMatch(/color:\s*var\(--on-brand-muted\)/);
     expect(declarations('.goals-hero-foot')).toMatch(/color:\s*var\(--on-brand-muted\)/);
   });

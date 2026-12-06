@@ -5,7 +5,7 @@ body { margin: 0; font-family: system-ui, "Leelawadee UI", Tahoma, sans-serif; l
 /* ตัวตัดคำไทยของ browser อาจตัดกลางคำที่ไม่รู้จัก จึงห่อคู่คำไว้ไม่ให้ขึ้นบรรทัดใหม่ */
 .nowrap { white-space: nowrap; }
 .top-sticky { position: sticky; top: 0; z-index: 5; background: var(--bg); }
-.bar { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: max(10px, env(safe-area-inset-top)) 16px 12px; background: var(--primary); color: var(--on-primary); border-radius: 0 0 var(--radius-card) var(--radius-card); }
+.bar { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: max(10px, env(safe-area-inset-top)) 16px 12px; background: var(--brand-surface); color: var(--on-brand-surface); border-radius: 0 0 var(--radius-card) var(--radius-card); }
 .bar h1 { flex: 1; min-width: 0; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 20px; font-weight: 800; line-height: 1.3; }
 @media (max-width: 389px) { .bar h1 { font-size: 18px; } }
 .bar-mascot { flex: none; width: 44px; height: 44px; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface); }
@@ -101,13 +101,13 @@ dialog input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 .recurring-rows { list-style: none; margin: 4px 0 0; padding: 0; }
 .goals-page { margin: 12px 16px 0; }
 .goals-page h2 { margin: 0 4px; font-size: 22px; font-weight: 800; line-height: 1.3; }
-.goals-hero { margin-top: 12px; padding: 20px; background: var(--primary); color: var(--on-primary); border-radius: 24px; box-shadow: var(--shadow-card); }
+.goals-hero { margin-top: 12px; padding: 20px; background: var(--brand-surface); color: var(--on-brand-surface); border-radius: 24px; box-shadow: var(--shadow-card); }
 .goals-hero p { margin: 0; }
 .goals-hero-lead { font-size: 14px; color: var(--on-brand-muted); }
 .goals-hero-value { margin-top: 2px; font-size: 34px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .goals-hero-unit { font-size: 16px; font-weight: 600; }
 .goals-hero-track { height: 10px; margin-top: 14px; border-radius: 5px; background: rgba(255, 255, 255, 0.28); overflow: hidden; }
-.goals-hero-fill { display: block; height: 100%; background: var(--on-primary); }
+.goals-hero-fill { display: block; height: 100%; background: var(--on-brand-surface); }
 .goals-hero-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; margin-top: 8px; font-size: 13px; color: var(--on-brand-muted); }
 .goal-rows { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .goals-closed .goal-rows { margin-top: 0; }
@@ -234,7 +234,7 @@ main#app.bills-page { padding-bottom: calc(16px + env(safe-area-inset-bottom)); 
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
 
-.stat-cards { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 14px; align-items: start; margin: 12px 16px 0; padding: 16px; background: var(--primary); color: var(--on-primary); border-radius: var(--radius-card); }
+.stat-cards { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 14px; align-items: start; margin: 12px 16px 0; padding: 16px; background: var(--brand-surface); color: var(--on-brand-surface); border-radius: var(--radius-card); }
 /* มาสคอตเป็น pseudo element จึงไม่ต้องแก้ HTML และ screen reader ไม่อ่านซ้ำ */
 .stat-cards::before { content: ""; grid-row: 1 / 3; width: 64px; height: 64px; margin-top: 8px; border-radius: 50%; background: url(assets/mascot.webp) center / cover; box-shadow: 0 0 0 3px var(--surface); }
 .stat-cards .stat.balance { position: relative; min-width: 0; container-type: inline-size; padding: 10px 14px 12px; background: var(--surface); color: var(--text); border-radius: 20px 20px 20px 6px; }
@@ -393,13 +393,13 @@ dialog.budget-confirm[open] { animation: pop-in 0.26s cubic-bezier(0.34, 1.56, 0
 .legend.income::before { background: var(--trend-income); box-shadow: inset 0 0 0 1.5px var(--primary); }
 .legend.expense::before { background: var(--primary); }
 .profile-card { margin: 12px 16px 0; }
-.profile-head { display: flex; align-items: center; gap: 12px; padding: 20px 20px 4px; background: var(--primary); color: var(--on-primary); border-radius: var(--radius-card) var(--radius-card) 0 0; }
+.profile-head { display: flex; align-items: center; gap: 12px; padding: 20px 20px 4px; background: var(--brand-surface); color: var(--on-brand-surface); border-radius: var(--radius-card) var(--radius-card) 0 0; }
 .profile-avatar { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 56px; height: 56px; border-radius: 50%; font-size: 24px; font-weight: 800; background: var(--surface); color: var(--primary); box-shadow: 0 0 0 3px var(--cta); }
 /* รูปทับอักษรแรกไว้ ระหว่างโหลดหรือโหลดไม่ได้ยังเห็นอักษรแรก */
 .profile-avatar-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .profile-name { margin: 0; font-size: 18px; font-weight: 800; overflow-wrap: anywhere; }
 .profile-since { margin: 2px 0 0; font-size: 13px; color: var(--on-brand-muted); }
-.balance-card { display: flex; flex-direction: column; gap: 4px; margin-top: 0; padding: 20px; background: var(--primary); color: var(--on-primary); border-radius: 0 0 var(--radius-card) var(--radius-card); }
+.balance-card { display: flex; flex-direction: column; gap: 4px; margin-top: 0; padding: 20px; background: var(--brand-surface); color: var(--on-brand-surface); border-radius: 0 0 var(--radius-card) var(--radius-card); }
 .balance-card .stat-label { color: var(--on-brand-muted); }
 .balance-value { font-size: 40px; font-weight: 800; line-height: 1.15; letter-spacing: -0.5px; color: var(--on-primary); overflow-wrap: anywhere; }
 .balance-value.negative { align-self: flex-start; padding: 2px 14px; background: var(--surface); color: var(--danger); border-radius: var(--radius-input); }
@@ -483,14 +483,14 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .wallet-add .error { grid-column: 1 / -1; margin: 0; }
 .wallet-add .error:empty { display: none; }
 #friend-dialog .error:empty { display: none; }
-.bills-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; padding: 4px 16px 20px; background: var(--primary); color: var(--on-primary); border-radius: 0 0 var(--radius-sheet) var(--radius-sheet); }
+.bills-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; padding: 4px 16px 20px; background: var(--brand-surface); color: var(--on-brand-surface); border-radius: 0 0 var(--radius-sheet) var(--radius-sheet); }
 .bills-hero-title { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.3; }
 .bills-hero-sub { margin: 4px 0 0; font-size: 14px; color: var(--on-brand-muted); }
 .bills-hero-mascot { width: 72px; height: 72px; border-radius: 50%; }
 .bills-toolbar { display: flex; justify-content: flex-start; grid-column: 1 / -1; margin: 0; }
 main#app.bills-page .bar { border-radius: 0; }
 main#app.bills-page .bar-mascot { display: none; }
-main#app.bills-page .top-sticky { background: var(--primary); }
+main#app.bills-page .top-sticky { background: var(--brand-surface); }
 main#app.bills-page #banner, main#app.bills-page #banner-retry { margin-bottom: 8px; }
 main#app.bills-page .bar h1 { flex: 0 1 auto; margin: 0 -16px 0 auto; padding: 6px 24px 6px 28px; border-radius: 9999px 0 0 9999px; background: var(--cta); color: var(--on-cta); font-size: 20px; font-weight: 800; }
 .bills-status { margin: 8px 16px 0; overflow-wrap: anywhere; }
@@ -600,8 +600,8 @@ main#app.bills-page .bar h1 { flex: 0 1 auto; margin: 0 -16px 0 auto; padding: 6
 .menu-row-title { font-size: 16px; font-weight: 700; }
 .menu-row-sub { font-size: 13px; color: var(--muted); }
 .menu-row-chevron { flex: none; width: 20px; height: 20px; color: var(--muted); }
-.bar-back { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; margin-left: -8px; padding: 0; border: none; border-radius: 50%; background: none; color: var(--on-primary); cursor: pointer; }
-.bar-home { display: inline-flex; align-items: center; gap: 4px; flex: none; min-height: 44px; margin-left: -8px; padding: 0 12px 0 4px; border-radius: 9999px; color: var(--on-primary); font-size: 15px; font-weight: 700; text-decoration: none; }
+.bar-back { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; margin-left: -8px; padding: 0; border: none; border-radius: 50%; background: none; color: var(--on-brand-surface); cursor: pointer; }
+.bar-home { display: inline-flex; align-items: center; gap: 4px; flex: none; min-height: 44px; margin-left: -8px; padding: 0 12px 0 4px; border-radius: 9999px; color: var(--on-brand-surface); font-size: 15px; font-weight: 700; text-decoration: none; }
 .bar-home .icon { width: 24px; height: 24px; }
 .bar-home:active, .bar-back:active { background: rgba(255, 255, 255, 0.18); }
 main#app.sub-page .bar-mascot { display: none; }
@@ -669,7 +669,7 @@ main#app.sub-page { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
 .level-warn { --level: var(--warn); --level-text: var(--warn-text); }
 .level-over { --level: var(--danger); --level-text: var(--danger-text); }
 .budgets-page { padding-bottom: 4px; }
-.budget-hero { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 14px; align-items: start; margin: 12px 16px 0; padding: 16px; background: var(--primary); color: var(--on-primary); border-radius: var(--radius-card); }
+.budget-hero { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 14px; align-items: start; margin: 12px 16px 0; padding: 16px; background: var(--brand-surface); color: var(--on-brand-surface); border-radius: var(--radius-card); }
 .budget-hero::before { content: ""; width: 64px; height: 64px; margin-top: 4px; border-radius: 50%; background: url(assets/mascot.webp) center / cover; box-shadow: 0 0 0 3px var(--surface); }
 .budget-hero-bubble { position: relative; padding: 10px 14px 12px; background: var(--surface); color: var(--text); border-radius: 20px 20px 20px 6px; }
 .budget-hero-bubble::before { content: ""; position: absolute; left: -10px; top: 24px; border-style: solid; border-width: 8px 10px 8px 0; border-color: transparent var(--surface) transparent transparent; }
