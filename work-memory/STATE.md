@@ -18,7 +18,6 @@ Goal: รอผู้ใช้ลองข้อ 6-22 แล้วเลือ�
 
 ## Next
 - [ ] ธีม minor ที่เลื่อนไว้: ตามเครื่อง ไม่ตามทันทีบน Safari < 14 (fallback addListener); theme-boot.js ไม่ตั้ง meta theme-color
-- [ ] การ์ดวันนี้ดูไม่มีสีสัน: ผู้ใช้ขอไว้ 2026-12-06 ยังไม่ได้คุยว่าอยากได้แบบไหน (ถามต่อก่อนทำ)
 - [ ] แท็บรายการ: ชิปตัวกรอง + การ์ดรายวัน + ปรับตามรีวิว UI (2026-11-29, branch feat/list-filter-menu push แล้ว 4f08d81 ยังไม่เปิด PR)
     npm test 3254/3254 lint ผ่าน รอผู้ใช้ลองในแอป LINE; PR #12 (บันทึกผลสแกน SonarQube) เปิดอยู่ CI ผ่าน รอผู้ใช้ตัดสินเรื่อง merge
 - [ ] SonarQube follow-up เล็กๆ และ gate WARN ที่ยอมรับ: ท้ายแผน plans/archive/2026-11-21-sonarqube-minors.md
