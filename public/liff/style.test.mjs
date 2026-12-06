@@ -440,15 +440,18 @@ describe('style.css notification switches', () => {
 });
 
 describe('style.css list filters', () => {
-  // ชิปต้องเลื่อนในแถวเอง ไม่งั้นดันทั้งหน้าให้เลื่อนแนวนอน
-  it('scrolls the filter chips sideways in one line', () => {
+  // แถวเลื่อนข้างบนมือถือจริงดูเหมือนชิปล้นขอบจอ จึงแบ่งแถวให้ชิปเท่ากันแทน
+  it('fits the filter chips inside the screen in one line', () => {
     expect(declarations('.filter-chips')).toMatch(/display:\s*flex/);
-    expect(declarations('.filter-chips')).toMatch(/overflow-x:\s*auto/);
-    expect(declarations('.filter-chip')).toMatch(/flex:\s*none/);
+    expect(declarations('.filter-chips')).not.toMatch(/overflow-x:\s*auto/);
+    expect(declarations('.filter-chips')).not.toMatch(/margin:\s*0 -16px/);
+    expect(declarations('.filter-chip')).toMatch(/flex:\s*1 1 0/);
+    expect(declarations('.filter-chip')).toMatch(/min-width:\s*0/);
   });
 
-  it('caps a chip so a long option cannot take the whole screen', () => {
-    expect(declarations('.filters .filter-chip select')).toMatch(/max-width:\s*200px/);
+  it('cuts a long option with an ellipsis instead of widening the chip', () => {
+    expect(declarations('.filter-chip')).toMatch(/max-width:\s*200px/);
+    expect(declarations('.filters .filter-chip select')).toMatch(/(^|;)\s*width:\s*100%/);
     expect(declarations('.filters .filter-chip select')).toMatch(/text-overflow:\s*ellipsis/);
   });
 
@@ -655,10 +658,6 @@ describe('style.css list day card details', () => {
   it('cuts the second line of a row with an ellipsis', () => {
     expect(declarations('.row-sub')).toMatch(/text-overflow:\s*ellipsis/);
     expect(declarations('.row-sub')).toMatch(/white-space:\s*nowrap/);
-  });
-
-  it('fades the chip row at the right edge', () => {
-    expect(declarations('.filter-chips')).toMatch(/mask:\s*linear-gradient/);
   });
 
   it('speaks English on the balance card in English', () => {

@@ -363,11 +363,12 @@ dialog.budget-confirm[open] { animation: pop-in 0.26s cubic-bezier(0.34, 1.56, 0
 .filter-search { position: relative; }
 .filter-search .icon { position: absolute; left: 16px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
 .filters .filter-search input { width: 100%; box-sizing: border-box; padding-left: 44px; }
-/* ชิปเลื่อนได้ถึงขอบจอ margin ติดลบชดเชยระยะขอบของ .filters ส่วน padding กันวง focus โดนตัด */
-.filter-chips { display: flex; align-items: center; gap: 8px; margin: 0 -16px; padding: 4px 28px 4px 16px; overflow-x: auto; scrollbar-width: none; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 24px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 24px), transparent); }
-.filter-chip { position: relative; flex: none; }
-.filters .filter-chip select { -webkit-appearance: none; appearance: none; field-sizing: content; max-width: 200px; padding: 8px 38px 8px 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 700; }
-.filter-chip::after { content: ""; position: absolute; right: 14px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%) rotate(90deg); pointer-events: none; background: var(--muted); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* ชิปแบ่งแถวเท่ากันแทนการเลื่อนข้าง เพราะบนมือถือจริงชิปตัวท้ายดูล้นขอบจอ และ Safari ไม่รองรับ field-sizing
+   select จึงกว้างเท่าตัวเลือกที่ยาวสุด ถ้าหดตามเนื้อหาชิปข้อความสั้นจะโดนตัดก่อน; padding กันวง focus โดนตัด */
+.filter-chips { display: flex; align-items: center; gap: 6px; padding: 4px 0; }
+.filter-chip { position: relative; flex: 1 1 0; min-width: 0; max-width: 200px; }
+.filters .filter-chip select { -webkit-appearance: none; appearance: none; width: 100%; padding: 8px 26px 8px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 700; }
+.filter-chip::after { content: ""; position: absolute; right: 9px; top: 50%; width: 13px; height: 13px; transform: translateY(-50%) rotate(90deg); pointer-events: none; background: var(--muted); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; }
 .filters .filter-chip.active select { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 .filter-chip.active::after { background: var(--on-primary); }
 .filter-chip option, .filter-chip optgroup { background: var(--surface); color: var(--text); }
