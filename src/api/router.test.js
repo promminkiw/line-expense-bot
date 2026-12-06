@@ -962,7 +962,69 @@ describe('GET /api/transactions', () => {
       ],
       summary: [{ type: 'expense', category: 'อาหาร', total: 60, entryCount: 1 }],
       truncated: false,
+      today: expect.objectContaining({ date: '2026-09-30', state: 'normal', source: 'auto' }),
     });
+  });
+
+  it('adds today for the current Bangkok month', async () => {
+    const deps = setup();
+    const base = await start(deps);
+
+    const res = await call(base, '/transactions?month=2026-09');
+    const body = await res.json();
+
+    expect(deps.repository.summarizeTransactions).toHaveBeenCalledWith('user-1', '2026-09-01', '2026-09-29');
+    expect(deps.repository.summarizeTransactions).toHaveBeenCalledWith('user-1', '2026-09-30', '2026-09-30');
+    expect(deps.repository.getBudgetStatus).toHaveBeenCalledWith('user-1', '2026-09');
+    expect(body.today.date).toBe('2026-09-30');
+    expect(body.today.daysLeft).toBe(1);
+  });
+
+  it('skips the before-today query on the first day', async () => {
+    const deps = setup({ now: () => new Date('2026-09-01T03:00:00.000Z') });
+    const base = await start(deps);
+
+    const res = await call(base, '/transactions?month=2026-09');
+
+    expect((await res.json()).today.date).toBe('2026-09-01');
+    for (const [, from, to] of deps.repository.summarizeTransactions.mock.calls) {
+      expect(to >= from).toBe(true);
+    }
+  });
+
+  it('returns today null for other months', async () => {
+    const deps = setup();
+    const base = await start(deps);
+
+    const res = await call(base, '/transactions?month=2026-08');
+
+    expect((await res.json()).today).toBeNull();
+    expect(deps.repository.getBudgetStatus).not.toHaveBeenCalled();
+    expect(deps.repository.getNotificationSettings).not.toHaveBeenCalled();
+  });
+
+  it('returns today null and logs when the today queries fail', async () => {
+    const deps = setup();
+    deps.repository.getNotificationSettings.mockRejectedValue(new Error('column daily_budget does not exist'));
+    const base = await start(deps);
+
+    const res = await call(base, '/transactions?month=2026-09');
+    const body = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(body.today).toBeNull();
+    expect(body.transactions).toHaveLength(1);
+    expect(deps.logger.error).toHaveBeenCalledWith('Daily budget card failed', expect.any(Error));
+  });
+
+  it('uses the saved daily budget', async () => {
+    const deps = setup();
+    deps.repository.getNotificationSettings.mockResolvedValue({ weeklySummary: false, dailyReminder: false, language: null, dailyBudget: 500 });
+    const base = await start(deps);
+
+    const res = await call(base, '/transactions?month=2026-09');
+
+    expect((await res.json()).today.source).toBe('custom');
   });
 
   it('names the wallet of each entry, an entry without a wallet being cash', async () => {
@@ -1879,6 +1941,16 @@ describe('notification settings API', () => {
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({ error });
     expect(deps.repository.updateNotificationSettings).not.toHaveBeenCalled();
+  });
+
+  it('clears the daily budget with null', async () => {
+    const deps = setup();
+    const base = await start(deps);
+
+    const res = await call(base, '/settings', { method: 'PATCH', body: { dailyBudget: null } });
+
+    expect(res.status).toBe(200);
+    expect(deps.repository.updateNotificationSettings).toHaveBeenCalledWith('user-1', { dailyBudget: null });
   });
 
   it('returns the stored language raw', async () => {

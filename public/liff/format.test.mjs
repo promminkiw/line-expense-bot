@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
+  formatDayLabel,
+  formatRowAmount,
   formatBaht,
   formatThaiDate,
   currentMonth,
@@ -883,5 +885,26 @@ describe('English formatting', () => {
       countText: '2 entries',
       sinceText: 'No entries yet',
     });
+  });
+});
+
+describe('formatDayLabel', () => {
+  it('names today and yesterday, and shows the weekday for older days', () => {
+    expect(formatDayLabel('2026-10-15', '2026-10-15', 'th')).toBe('วันนี้');
+    expect(formatDayLabel('2026-10-14', '2026-10-15', 'th')).toBe('เมื่อวาน');
+    expect(formatDayLabel('2026-10-02', '2026-10-15', 'th')).toBe('ศ. 2 ต.ค.');
+    expect(formatDayLabel('2026-10-15', '2026-10-15', 'en')).toBe('Today');
+    expect(formatDayLabel('2026-10-02', '2026-10-15', 'en')).toBe('Fri 2 Oct');
+  });
+
+  it('finds yesterday across a month boundary', () => {
+    expect(formatDayLabel('2026-09-30', '2026-10-01', 'th')).toBe('เมื่อวาน');
+  });
+});
+
+describe('formatRowAmount', () => {
+  it('drops the baht word in Thai and keeps the currency sign in English', () => {
+    expect(formatRowAmount({ type: 'expense', amount: 1200 }, 'th')).toBe('-1,200');
+    expect(formatRowAmount({ type: 'income', amount: 60 }, 'en')).toBe('+฿60');
   });
 });

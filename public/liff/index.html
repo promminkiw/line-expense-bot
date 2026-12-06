@@ -262,6 +262,29 @@
     </div>
     <div id="panel-list" class="panel">
       <ul id="list-head-skeleton" class="skeleton-list skeleton-padded" aria-hidden="true" hidden></ul>
+      <section id="today-card" class="today-card" hidden>
+        <button type="button" id="today-head" class="today-head">
+          <span class="today-left">
+            <span class="today-label" data-i18n="web.today.spent">วันนี้ใช้ไป</span>
+            <span class="today-amount"><span id="today-spent" class="today-spent"></span><span class="today-unit" data-i18n="common.baht">บาท</span></span>
+          </span>
+          <span class="today-right" id="today-right">
+            <span id="today-right-label" class="today-right-label"></span>
+            <span id="today-right-value" class="today-right-value"></span>
+          </span>
+          <span class="today-bar" aria-hidden="true"><span id="today-segs" class="today-segs"></span><span id="today-limit" class="today-limit" hidden></span></span>
+          <span id="today-foot" class="today-foot" hidden><span id="today-foot-text"></span><svg class="today-pencil" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zm17.7-10.2a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></span>
+        </button>
+        <p id="today-note" class="today-note" hidden></p>
+        <ul id="today-items" class="today-items"></ul>
+        <p id="today-empty" class="today-empty" hidden></p>
+        <button type="button" id="today-more" class="today-more" hidden></button>
+        <button type="button" id="today-action" class="today-action" hidden></button>
+      </section>
+      <div id="month-line" class="month-boxes" hidden>
+        <p class="month-box"><span class="month-box-label" data-i18n="web.today.monthIncome">รับเดือนนี้</span><span id="month-income" class="month-box-value income"></span></p>
+        <p class="month-box"><span class="month-box-label" data-i18n="web.today.monthExpense">จ่ายเดือนนี้</span><span id="month-expense" class="month-box-value"></span></p>
+      </div>
       <div id="totals" class="stat-cards" hidden>
         <div class="stat balance"><span class="stat-label" data-i18n="web.list.balance">คงเหลือ</span><span id="stat-balance"
             class="stat-value"></span><span class="stat-note"><span data-i18n="web.list.balanceNote">รายรับหักรายจ่าย</span> <span class="nowrap"
@@ -282,14 +305,21 @@
           <input type="search" id="search" placeholder="ค้นหาจากหมวดหรือโน้ต" aria-label="ค้นหารายการ"
             data-i18n-attr="placeholder:web.list.searchPlaceholder;aria-label:web.list.search" maxlength="50">
         </div>
-        <select id="filter-type" aria-label="กรองตามประเภท" data-i18n-attr="aria-label:web.list.filterType">
-          <option value="" data-i18n="web.list.allTypes">ทุกประเภท</option>
-          <option value="expense" data-i18n="type.expense">รายจ่าย</option>
-          <option value="income" data-i18n="type.income">รายรับ</option>
-        </select>
-        <select id="filter-category" aria-label="กรองตามหมวด" data-i18n-attr="aria-label:web.list.filterCategory"></select>
-        <select id="filter-wallet" aria-label="กรองตามกระเป๋า" data-i18n-attr="aria-label:web.list.filterWallet" hidden></select>
-        <button type="button" id="filter-clear" data-i18n="web.list.clearFilters" hidden>ล้างตัวกรอง</button>
+        <div class="filter-chips">
+          <span class="filter-chip">
+            <select id="filter-type" aria-label="กรองตามประเภท" data-i18n-attr="aria-label:web.list.filterType">
+              <option value="" data-i18n="web.list.allTypes">ทุกประเภท</option>
+              <option value="expense" data-i18n="type.expense">รายจ่าย</option>
+              <option value="income" data-i18n="type.income">รายรับ</option>
+            </select>
+          </span>
+          <span class="filter-chip">
+            <select id="filter-category" aria-label="กรองตามหมวด" data-i18n-attr="aria-label:web.list.filterCategory"></select>
+          </span>
+          <span class="filter-chip" hidden>
+            <select id="filter-wallet" aria-label="กรองตามกระเป๋า" data-i18n-attr="aria-label:web.list.filterWallet" hidden></select>
+          </span>
+        </div>
         <p id="filter-status" class="filter-status" role="status" aria-live="polite"></p>
       </div>
       <!-- ข้อความตั้งต้นที่ JS เขียนทับทีหลังห่อ span ไว้ พอ JS เขียน data-i18n หายไปด้วย เปลี่ยนภาษาทีหลังจึงไม่คืนเป็นข้อความตั้งต้น -->
@@ -1012,6 +1042,30 @@
       <div class="budget-sheet-actions">
         <button type="button" id="budget-remove" class="budget-remove" data-i18n="web.budgets.sheet.remove">ไม่ตั้งงบ</button>
         <button type="submit" id="budget-submit" class="budget-cta" data-i18n="web.common.save">บันทึก</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="daily-sheet" class="budget-sheet sheet" aria-labelledby="daily-title">
+    <form id="daily-form" novalidate>
+      <div class="budget-sheet-grab" aria-hidden="true"></div>
+      <div class="budget-sheet-head">
+        <div class="budget-sheet-heading">
+          <h2 id="daily-title" data-i18n="web.today.sheetTitle">งบต่อวัน</h2>
+        </div>
+        <button type="button" id="daily-cancel" class="dialog-close" aria-label="ปิด" data-i18n-attr="aria-label:web.common.close"><svg class="icon"
+            aria-hidden="true" focusable="false">
+            <use href="#icon-close"></use>
+          </svg></button>
+      </div>
+      <div class="budget-sheet-field">
+        <label for="daily-amount" class="budget-sheet-label" data-i18n="web.today.amountLabel">งบต่อวัน (บาท)</label>
+        <input id="daily-amount" class="daily-amount" type="text" inputmode="decimal" autocomplete="off" aria-describedby="daily-hint">
+      </div>
+      <p id="daily-hint" class="confirm-detail"></p>
+      <p id="daily-error" class="budget-sheet-error" role="alert" hidden></p>
+      <div class="budget-sheet-actions">
+        <button type="button" id="daily-auto" class="daily-auto" data-i18n="web.today.useAuto" hidden>ใช้ค่าอัตโนมัติ</button>
+        <button type="submit" id="daily-save" class="budget-cta" data-i18n="web.common.save">บันทึก</button>
       </div>
     </form>
   </dialog>

@@ -240,6 +240,15 @@ describe('validateSettingsUpdate', () => {
   it('treats a missing language as not changing it', () => {
     expect(validateSettingsUpdate({ weeklySummary: true })).toEqual({ ok: true, value: { weeklySummary: true } });
   });
+
+  it('keeps a valid dailyBudget and null to clear it', () => {
+    expect(validateSettingsUpdate({ dailyBudget: 300 })).toEqual({ ok: true, value: { dailyBudget: 300 } });
+    expect(validateSettingsUpdate({ dailyBudget: null })).toEqual({ ok: true, value: { dailyBudget: null } });
+  });
+
+  it.each([[0], [-5], [10000000.01], [1.005], ['300']])('refuses dailyBudget %j', (dailyBudget) => {
+    expect(validateSettingsUpdate({ dailyBudget })).toEqual({ ok: false, error: 'Invalid dailyBudget' });
+  });
 });
 
 describe('validateTransactionUpdate walletId', () => {

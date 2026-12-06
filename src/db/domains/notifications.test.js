@@ -8,20 +8,20 @@ describe('repository notification settings', () => {
   it('reads the switches of this user', async () => {
     const { supabase, calls } = fakeSupabase({ data: { weekly_summary_enabled: true }, error: null });
 
-    expect(await createNotificationsRepository(supabase).getNotificationSettings('user-1')).toEqual({ weeklySummary: true, dailyReminder: false, language: null });
+    expect(await createNotificationsRepository(supabase).getNotificationSettings('user-1')).toEqual({ weeklySummary: true, dailyReminder: false, language: null, dailyBudget: null });
     expect(calls).toEqual([['from', 'users'], ['select', SETTINGS_COLUMNS], ['eq', 'id', 'user-1'], ['maybeSingle']]);
   });
 
   it('treats a missing user row as everything off', async () => {
     const { supabase } = fakeSupabase({ data: null, error: null });
 
-    expect(await createNotificationsRepository(supabase).getNotificationSettings('user-1')).toEqual({ weeklySummary: false, dailyReminder: false, language: null });
+    expect(await createNotificationsRepository(supabase).getNotificationSettings('user-1')).toEqual({ weeklySummary: false, dailyReminder: false, language: null, dailyBudget: null });
   });
 
   it('updates only the given switches of this user and returns the saved values', async () => {
     const { supabase, calls } = fakeSupabase({ data: { weekly_summary_enabled: true }, error: null });
 
-    expect(await createNotificationsRepository(supabase).updateNotificationSettings('user-1', { weeklySummary: true })).toEqual({ weeklySummary: true, dailyReminder: false, language: null });
+    expect(await createNotificationsRepository(supabase).updateNotificationSettings('user-1', { weeklySummary: true })).toEqual({ weeklySummary: true, dailyReminder: false, language: null, dailyBudget: null });
     expect(calls).toEqual([
       ['from', 'users'],
       ['update', { weekly_summary_enabled: true }],
@@ -46,6 +46,7 @@ describe('repository notification settings', () => {
       weeklySummary: false,
       dailyReminder: true,
       language: null,
+      dailyBudget: null,
     });
     expect(calls[1]).toEqual(['update', { daily_reminder_enabled: true }]);
   });
@@ -59,6 +60,7 @@ describe('repository notification settings language', () => {
       weeklySummary: false,
       dailyReminder: false,
       language: 'en',
+      dailyBudget: null,
     });
     expect(calls[1]).toEqual(['select', expect.stringContaining('language')]);
   });

@@ -1,9 +1,10 @@
 import { createApi, ApiError, REQUEST_TIMEOUT_MS, NGROK_SKIP_WARNING_HEADERS } from './api.mjs';
 import {
   formatBaht,
-  formatSignedBaht,
+  formatRowAmount,
+  formatDayLabel,
+  currentDate,
   describeDeleteTarget,
-  formatThaiDate,
   currentMonth,
   describeViewedMonth,
   groupByDate,
@@ -55,6 +56,9 @@ import { revealError } from './ui/reveal.mjs';
 import { createBudgetsPanel } from './budgets/budgets-panel.mjs';
 import { createBudgetsAllPanel } from './budgets/budgets-all-panel.mjs';
 import { createBudgetSheet } from './budgets/budget-sheet.mjs';
+import { renderDailyCard } from './budgets/daily-card.mjs';
+import { createDailySheet } from './budgets/daily-sheet.mjs';
+import { isTodayStale, plainAmount } from './budgets/daily-format.mjs';
 import { createBudgetBulkPanel } from './budgets/budget-bulk-panel.mjs';
 import { applyTranslations } from './i18n/dom.mjs';
 import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, languageFromTag, t } from './i18n/translate.mjs';
@@ -191,6 +195,34 @@ const els = {
   swipeHint: document.getElementById('swipe-hint'),
   swipeHintDismiss: document.getElementById('swipe-hint-dismiss'),
   totals: document.getElementById('totals'),
+  todayCard: document.getElementById('today-card'),
+  dailySheet: document.getElementById('daily-sheet'),
+  dailyForm: document.getElementById('daily-form'),
+  dailyTitle: document.getElementById('daily-title'),
+  dailyAmount: document.getElementById('daily-amount'),
+  dailyHint: document.getElementById('daily-hint'),
+  dailyError: document.getElementById('daily-error'),
+  dailySave: document.getElementById('daily-save'),
+  dailyAuto: document.getElementById('daily-auto'),
+  dailyCancel: document.getElementById('daily-cancel'),
+  todaySpent: document.getElementById('today-spent'),
+  todayHead: document.getElementById('today-head'),
+  todayRight: document.getElementById('today-right'),
+  todayRightLabel: document.getElementById('today-right-label'),
+  todayRightValue: document.getElementById('today-right-value'),
+  todayBar: document.querySelector('#today-card .today-bar'),
+  todaySegs: document.getElementById('today-segs'),
+  todayLimit: document.getElementById('today-limit'),
+  todayFoot: document.getElementById('today-foot'),
+  todayFootText: document.getElementById('today-foot-text'),
+  todayNote: document.getElementById('today-note'),
+  todayItems: document.getElementById('today-items'),
+  todayEmpty: document.getElementById('today-empty'),
+  todayMore: document.getElementById('today-more'),
+  todayAction: document.getElementById('today-action'),
+  monthLine: document.getElementById('month-line'),
+  monthIncome: document.getElementById('month-income'),
+  monthExpense: document.getElementById('month-expense'),
   statIncome: document.getElementById('stat-income'),
   statExpense: document.getElementById('stat-expense'),
   statBalance: document.getElementById('stat-balance'),
@@ -214,7 +246,6 @@ const els = {
   filterType: document.getElementById('filter-type'),
   filterCategory: document.getElementById('filter-category'),
   filterWallet: document.getElementById('filter-wallet'),
-  filterClear: document.getElementById('filter-clear'),
   filterStatus: document.getElementById('filter-status'),
   editor: document.getElementById('editor'),
   form: document.getElementById('edit-form'),
@@ -396,7 +427,10 @@ let editing = null;
 let busy = false;
 let chartType = 'expense';
 let lastSummary = [];
+// ใช้เปิดแผ่นงบต่อวันและเช็กว่าข้ามเที่ยงคืนแล้วหรือยัง
+let lastToday = null;
 let lastTransactions = [];
+let todayExpanded = false;
 let lastTruncated = false;
 const SWIPE_HINT_KEY = 'swipe-hint-seen';
 // ตำแหน่งเลื่อนต่อแท็บ ล้างเมื่อโหลดเดือนใหม่หรือลองใหม่ เพราะเนื้อหาเปลี่ยนแล้ว
@@ -707,18 +741,18 @@ els.status.textContent = t(getLang(), 'web.common.loading');
 
 // เก็บค่าเดิมและตัวยกเลิกของแต่ละช่อง เพื่อนับต่อจากค่าเดิมและไม่ให้แอนิเมชันซ้อนกัน
 const shownAmounts = new Map();
-function showAmount(el, value) {
+function showAmount(el, value, format = formatBaht) {
   const previous = shownAmounts.get(el);
   if (previous) previous.cancel();
   const from = previous ? previous.value : 0;
   // ใช้ความยาวของยอดสุดท้ายย่อตัวอักษร ไม่งั้นขนาดเปลี่ยนไปมาระหว่าง count-up
-  el.style.setProperty('--amount-chars', formatBaht(value).length);
+  el.style.setProperty('--amount-chars', format(value).length);
   const cancel = animateNumber({
     win: window,
     from,
     to: value,
     onFrame: (current) => {
-      el.textContent = formatBaht(Math.round(current * 100) / 100);
+      el.textContent = format(Math.round(current * 100) / 100);
     },
   });
   shownAmounts.set(el, { value, cancel });
@@ -751,7 +785,7 @@ function showLoadError(err) {
   };
   // ล้างเฉพาะ skeleton ที่ค้าง ไม่ล้างรายการจริงและแถบกรองตอน reload ล้มเหลว
   if (els.list.querySelector('.skeleton')) {
-    els.list.replaceChildren();
+    clearList();
     els.filters.hidden = true;
   }
   els.listHeadSkeleton.hidden = true;
@@ -823,6 +857,7 @@ function setWallets(next) {
   if (els.filterWallet.value !== selected) els.filterWallet.value = '';
   els.filterWallet.hidden = !hasSeveralWallets(wallets);
   if (els.filterWallet.hidden) els.filterWallet.value = '';
+  els.filterWallet.closest('.filter-chip').hidden = els.filterWallet.hidden;
   if (pendingLinkedWallet) {
     const wallet = pendingLinkedWallet;
     pendingLinkedWallet = null;
@@ -1001,6 +1036,12 @@ function badgeFor(name, type) {
 }
 
 // ใช้ textContent ทุกจุดเพราะโน้ตมาจากข้อความที่ผู้ใช้พิมพ์
+// คำใบ้ปัดลบถูกย้ายเข้าไปอยู่ในรายการ ต้องย้ายออกก่อนล้าง ไม่งั้นหลุดจากหน้าไปกับแถวเก่า
+function clearList(...nodes) {
+  els.list.before(els.swipeHint);
+  els.list.replaceChildren(...nodes);
+}
+
 function renderRow(item) {
   const row = document.createElement('li');
   row.dataset.id = item.id;
@@ -1015,21 +1056,24 @@ function renderRow(item) {
   const categoryName = displayCategoryName(getLang(), item.type, item.categoryName);
   title.textContent = categoryName;
   text.append(title);
-  if (item.note) {
-    const note = document.createElement('span');
-    note.className = 'row-note';
-    note.textContent = item.note;
-    text.append(note);
-  }
+  const sub = document.createElement('span');
+  sub.className = 'row-sub';
   if (hasSeveralWallets(wallets) && item.walletName) {
     const wallet = document.createElement('span');
     wallet.className = 'row-wallet';
     wallet.textContent = displayWalletName(getLang(), item.walletName);
-    text.append(wallet);
+    sub.append(wallet);
   }
+  if (item.note) {
+    const note = document.createElement('span');
+    note.className = 'row-note';
+    note.textContent = item.note;
+    sub.append(note);
+  }
+  if (sub.childElementCount > 0) text.append(sub);
   const amount = document.createElement('span');
   amount.className = 'amount';
-  amount.textContent = formatSignedBaht(item);
+  amount.textContent = formatRowAmount(item);
   button.append(badgeFor(item.categoryName, item.type), text, amount);
   button.addEventListener('click', () => {
     if (Date.now() - lastDragEndAt < CLICK_AFTER_DRAG_MS) return;
@@ -1110,7 +1154,34 @@ function renderChart({ animate = false } = {}) {
 // กล่องครึ่งการ์ดที่จอ 390px ใส่ตัวอักษรขนาด 15px ได้ราว 12 ตัว ยาวกว่านี้ต้องเรียงแนวตั้ง
 const SIDE_BY_SIDE_MAX_CHARS = 12;
 
-function render({ transactions, summary, truncated }, { animate = false } = {}) {
+function drawTodayCard({ today, summary, transactions }) {
+  const shown = renderDailyCard({
+    doc: document,
+    els: {
+      card: els.todayCard, head: els.todayHead, right: els.todayRight, rightLabel: els.todayRightLabel,
+      rightValue: els.todayRightValue, bar: els.todayBar, segs: els.todaySegs, limit: els.todayLimit,
+      foot: els.todayFoot, footText: els.todayFootText, note: els.todayNote, items: els.todayItems,
+      empty: els.todayEmpty, more: els.todayMore, action: els.todayAction, monthLine: els.monthLine,
+      monthIncome: els.monthIncome, monthExpense: els.monthExpense,
+    },
+    today,
+    summary,
+    transactions,
+    lang: getLang(),
+    badgeFor,
+    expanded: todayExpanded,
+  });
+  // หน่วย "บาท" เป็นตัวเล็กข้างยอดใหญ่ จึงวาดเฉพาะตัวเลข
+  if (shown) showAmount(els.todaySpent, today.spent, (value) => plainAmount(value, getLang()));
+  return shown;
+}
+
+// วาดการ์ดซ้ำจากข้อมูลล่าสุดโดยไม่โหลดใหม่ (ใช้ตอนกดขยายรายการ)
+function rerenderToday() {
+  if (lastToday) drawTodayCard({ today: lastToday, summary: lastSummary, transactions: lastTransactions });
+}
+
+function render({ transactions, summary, truncated, today = null }, { animate = false } = {}) {
   if (loadError) {
     loadError = null;
     setBanner('');
@@ -1125,11 +1196,16 @@ function render({ transactions, summary, truncated }, { animate = false } = {}) 
   const balance = Math.round((sum.income - sum.expense) * 100) / 100;
   showAmount(els.statBalance, balance);
   els.statBalance.classList.toggle('negative', balance < 0);
-  els.totals.hidden = false;
+  // การ์ดวันนี้แทนที่การ์ดยอดรวมเดือนเมื่อมี today (เดือนปัจจุบันเท่านั้น)
+  // ขยายรายการที่กดไว้ต้องรีเซ็ตทุกครั้งที่ข้อมูลใหม่มา
+  todayExpanded = false;
+  const showToday = drawTodayCard({ today, summary, transactions });
+  els.totals.hidden = showToday;
   els.truncated.hidden = !truncated;
   lastSummary = summary;
+  lastToday = today ?? null;
   renderChart({ animate });
-  els.list.replaceChildren();
+  clearList();
   // เข้าฉากแถวเฉพาะตอนโหลดเดือนใหม่ render หลังแก้ไขต้องไม่เล่นซ้ำ
   if (animate) replayClass(els.list, 'enter');
   else els.list.classList.remove('enter');
@@ -1147,6 +1223,17 @@ function currentFilter() {
   };
 }
 
+// ไม่มีปุ่มล้างตัวกรอง หน้าว่างจึงต้องบอกว่ากรองอะไรอยู่และเลิกกรองอย่างไร
+function describeFilterReset() {
+  const selects = [els.filterType, els.filterCategory, els.filterWallet].filter((select) => select.value !== '');
+  if (selects.length === 0) return t(getLang(), 'web.list.resetSearch');
+  const chosen = selects.map((select) => select.selectedOptions[0].textContent);
+  const search = els.search.value.trim();
+  const filters = [...(search ? [`“${search}”`] : []), ...chosen].join(' · ');
+  if (selects.length > 1 || search) return t(getLang(), 'web.list.resetMany', { filters });
+  return t(getLang(), 'web.list.resetOne', { filters, chip: chosen[0], all: selects[0].options[0].textContent });
+}
+
 // ไม่แตะ class enter: การกรองต้องไม่เล่นแอนิเมชันเข้าฉากแถวซ้ำ
 function renderList() {
   // ระหว่างโหลดหรือโหลดพลาด ห้ามล้าง skeleton ด้วยสถานะว่างปลอม
@@ -1154,12 +1241,14 @@ function renderList() {
   const filter = currentFilter();
   const active = isFilterActive(filter);
   const shown = filterTransactions(lastTransactions, filter);
-  els.list.replaceChildren();
+  clearList();
   openSwipeRow = null;
   els.swipeHint.hidden = true;
-  // ซ่อนตัวกรองเมื่อเดือนว่างและไม่ได้กรองอยู่ ไม่งั้นผู้ใช้ติดค้างโดยล้างตัวกรองไม่ได้
+  // ซ่อนตัวกรองเมื่อเดือนว่างและไม่ได้กรองอยู่ ไม่งั้นผู้ใช้ติดค้างโดยเลิกกรองไม่ได้
   els.filters.hidden = lastTransactions.length === 0 && !active;
-  els.filterClear.hidden = !active;
+  for (const select of [els.filterType, els.filterCategory, els.filterWallet]) {
+    select.closest('.filter-chip').classList.toggle('active', select.value !== '');
+  }
   const filterText = active ? describeFilterResult(shown, lastTransactions.length, lastTruncated) : '';
   // เขียนเฉพาะเมื่อข้อความเปลี่ยน ไม่ให้ screen reader อ่านซ้ำทุกตัวอักษร
   if (els.filterStatus.textContent !== filterText) els.filterStatus.textContent = filterText;
@@ -1173,29 +1262,39 @@ function renderList() {
   if (shown.length === 0) {
     // ตัวกรองบอก "พบ 0 จาก N" ใน filter-status อยู่แล้ว จึงไม่ประกาศซ้ำ
     setStatus('');
-    els.list.append(createEmptyState(document, 'search', 'li'));
+    const empty = createEmptyState(document, 'search', 'li');
+    empty.querySelector('.empty-hint').textContent = describeFilterReset();
+    els.list.append(empty);
     applyPendingListFocus();
     return;
   }
   setStatus('');
   els.swipeHint.hidden = swipeHintSeen;
   let rowIndex = 0;
-  for (const group of groupByDate(shown)) {
+  const today = currentDate(new Date());
+  for (const [groupIndex, group] of groupByDate(shown).entries()) {
     const heading = document.createElement('li');
     heading.className = 'day';
     const date = document.createElement('span');
     date.className = 'day-date';
-    date.textContent = formatThaiDate(group.date);
+    date.textContent = formatDayLabel(group.date, today);
     const net = document.createElement('span');
     net.className = 'day-net';
-    net.textContent = formatDayNet(group.items);
+    net.textContent = t(getLang(), 'web.list.dayTotal', { net: formatDayNet(group.items) });
     heading.append(date, net);
     els.list.append(heading);
     for (const item of group.items) {
       const rowEl = renderRow(item);
+      if (item === group.items[group.items.length - 1]) rowEl.classList.add('day-end');
       rowEl.style.setProperty('--i', String(Math.min(rowIndex, 10)));
       rowIndex += 1;
       els.list.append(rowEl);
+    }
+    if (groupIndex === 0) {
+      const hint = document.createElement('li');
+      hint.className = 'list-hint';
+      hint.append(els.swipeHint);
+      els.list.append(hint);
     }
   }
   applyPendingListFocus();
@@ -1389,7 +1488,7 @@ function updateMonthContext() {
 
 // ไม่ throw เพื่อให้ทุกจุดเรียกใช้แล้วข้อผิดพลาดขึ้นที่ banner เสมอ
 // reload หลังแก้/ลบไม่ล้างรายการ เพื่อไม่ให้หน้าเด้งกลับไปบนสุด
-async function loadMonth({ reset = false } = {}) {
+async function loadMonth({ reset = false, focusCategoryId = null } = {}) {
   const month = els.month.value;
   updateMonthContext();
   if (reset) {
@@ -1397,9 +1496,11 @@ async function loadMonth({ reset = false } = {}) {
     window.scrollTo(0, 0);
     loadError = null;
     setBanner('');
-    els.list.replaceChildren(createSkeletonRows(document, 6, 'row'));
+    clearList(createSkeletonRows(document, 6, 'row'));
     els.listHeadSkeleton.hidden = false;
     els.totals.hidden = true;
+    els.todayCard.hidden = true;
+    els.monthLine.hidden = true;
     els.truncated.hidden = true;
     els.filters.hidden = true;
     els.swipeHint.hidden = true;
@@ -1426,7 +1527,7 @@ async function loadMonth({ reset = false } = {}) {
     setStatus(t(getLang(), 'web.common.loading'), { loading: true });
   }
   // โหลดงบพร้อมกันเพราะยอดใช้ในงบเปลี่ยนตามรายการที่แก้/ลบด้วย
-  const budgetsLoaded = loadBudgets();
+  const budgetsLoaded = loadBudgets({ focusCategoryId });
   const trendLoaded = loadTrend({ animate: reset });
   try {
     const data = await api.listTransactions(month);
@@ -1456,8 +1557,12 @@ async function ensureWallets() {
   return walletsPanel.isLoaded();
 }
 
-async function openEditor(item) {
+// จุดที่เปิด editor มา ใช้เลือกที่คืน focus หลังบันทึกหรือลบ ('today' = แถวในการ์ดวันนี้)
+let editorOrigin = 'list';
+
+async function openEditor(item, origin = 'list') {
   editing = item;
+  editorOrigin = origin;
   els.amount.value = String(item.amount);
   els.date.value = item.occurredOn;
   els.note.value = item.note || '';
@@ -1505,6 +1610,17 @@ function setBusy(isBusy, kind) {
   }
 }
 
+// คืน focus หลังโหลดเดือนใหม่ ถ้าเปิดจากการ์ดวันนี้ให้กลับไปที่การ์ด ไม่งั้นหน้าจะเลื่อนหนีไปที่รายการด้านล่าง
+async function reloadAndRestoreFocus(focusId, kind) {
+  const fromToday = editorOrigin === 'today';
+  pendingListFocus = fromToday ? null : { id: focusId };
+  await loadMonth();
+  pendingListFocus = null;
+  if (!fromToday) return;
+  const row = kind === 'delete' ? null : [...els.todayItems.querySelectorAll('.today-item')].find((candidate) => candidate.dataset.id === focusId);
+  (row || els.todayHead).focus();
+}
+
 async function runEdit(action, kind) {
   if (busy) return;
   // แก้แล้วกลับไปที่แถวเดิม ลบแล้วไปแถวข้างเคียง
@@ -1522,9 +1638,7 @@ async function runEdit(action, kind) {
   if (!failure) {
     if (kind === 'delete') undoBar.hide();
     els.editor.close();
-    pendingListFocus = { id: focusId };
-    await loadMonth();
-    pendingListFocus = null;
+    await reloadAndRestoreFocus(focusId, kind);
     profileStale = true;
     void loadProfile();
     void walletsPanel.load();
@@ -1533,9 +1647,7 @@ async function runEdit(action, kind) {
   if (failure.closeAndReload) {
     if (kind === 'delete') undoBar.hide();
     els.editor.close();
-    pendingListFocus = { id: focusId };
-    await loadMonth();
-    pendingListFocus = null;
+    await reloadAndRestoreFocus(focusId, kind);
     profileStale = true;
     void loadProfile();
     void walletsPanel.load();
@@ -1604,14 +1716,6 @@ function refilter() {
 for (const control of [els.search, els.filterType, els.filterCategory, els.filterWallet]) {
   control.addEventListener('input', refilter);
 }
-els.filterClear.addEventListener('click', () => {
-  els.search.value = '';
-  els.filterType.value = '';
-  els.filterCategory.value = '';
-  els.filterWallet.value = '';
-  refilter();
-  els.search.focus();
-});
 
 for (const tab of els.tabs) {
   tab.addEventListener('click', () => {
@@ -1656,6 +1760,55 @@ async function saveBudget({ row, amount, month }) {
   return { ok: true };
 }
 
+// บันทึกงบต่อวันผ่าน settings; null = กลับไปใช้ค่าอัตโนมัติ
+async function saveDailyBudget(dailyBudget) {
+  try {
+    await api.updateSettings({ dailyBudget });
+  } catch (err) {
+    return { ok: false, status: err instanceof ApiError ? err.status : undefined };
+  }
+  return { ok: true };
+}
+
+const dailySheet = createDailySheet({
+  els: {
+    dialog: els.dailySheet, form: els.dailyForm, title: els.dailyTitle, amount: els.dailyAmount, hint: els.dailyHint,
+    error: els.dailyError, save: els.dailySave, auto: els.dailyAuto, cancel: els.dailyCancel,
+  },
+  onSave: saveDailyBudget,
+  onSaved: () => loadMonth(),
+});
+// ส่วนหัวกับปุ่มตั้งงบเป็นปุ่มคนละตัวในการ์ดเดียวกัน (ห้ามปุ่มซ้อนปุ่ม) จึงฟังแยก
+for (const trigger of [els.todayHead, els.todayAction]) {
+  trigger.addEventListener('click', () => {
+    if (lastToday) dailySheet.open(lastToday);
+  });
+}
+els.todayItems.addEventListener('click', (event) => {
+  const button = event.target.closest('.today-item');
+  if (!button) return;
+  const item = lastTransactions.find((transaction) => transaction.id === button.dataset.id);
+  if (item) void openEditor(item, 'today');
+});
+els.todayMore.addEventListener('click', () => {
+  // ตัวแรกที่ซ่อนอาจถูกตัวกรองซ่อนในรายการด้านล่างด้วย จึงหาตัวแรกที่แถวยังอยู่จริง
+  const hiddenIds = JSON.parse(els.todayMore.dataset.hiddenIds || '[]');
+  const rows = [...els.list.querySelectorAll('.row')];
+  const row = hiddenIds.map((id) => rows.find((candidate) => candidate.dataset.id === id)).find(Boolean);
+  if (row) {
+    // เลื่อนไปแถวแรกที่การ์ดซ่อนไว้ เพื่อให้ผู้ใช้ไล่ต่อจากตรงนั้นได้ทันที
+    row.scrollIntoView?.({ block: 'center' });
+    row.querySelector('.row-button').focus();
+    return;
+  }
+  // ตัวกรองซ่อนแถววันนี้ในรายการด้านล่าง ไม่มีที่ให้เลื่อนไป จึงขยายในการ์ดแทน
+  const shownBefore = els.todayItems.querySelectorAll('.today-item').length;
+  todayExpanded = true;
+  rerenderToday();
+  // ปุ่ม "ดูอีก" ถูกซ่อนไปแล้ว ถ้าไม่ย้าย focus จะตกไปที่ body
+  (els.todayItems.querySelectorAll('.today-item')[shownBefore] || els.todayHead).focus();
+});
+
 const budgetSheet = createBudgetSheet({
   doc: document,
   els: {
@@ -1669,7 +1822,8 @@ const budgetSheet = createBudgetSheet({
   badgeFor,
   getMonth: () => els.month.value,
   onSubmit: saveBudget,
-  onSaved: ({ row }) => loadBudgets({ focusCategoryId: row.categoryId }),
+  // งบเปลี่ยนสูตรงบอัตโนมัติของวันนี้ จึงต้องโหลดการ์ดวันนี้ใหม่ด้วย
+  onSaved: ({ row }) => loadMonth({ focusCategoryId: row.categoryId }),
 });
 
 function openBudgetEditor(row) {
@@ -2075,15 +2229,26 @@ function leaveSubPage() {
   tabController.select(page.ownerTab, { force: true });
   flushLanguageReload();
   page.returnFocus.focus();
-  monthRollover.check();
+  // กลับจากหน้าย่อยหลังเที่ยงคืนต้องเช็กทั้งข้ามเดือนและข้ามวัน ไม่งั้นการ์ดค้างเป็นของเมื่อวาน
+  checkDayRollover();
   return true;
 }
 
+// เทสต์โหลดโมดูลซ้ำบน document เดียวกัน รอบเก่าที่ช่องเดือนหลุดจาก DOM แล้วต้องไม่ทำอะไร
+// รอปิดแผ่นแก้ไขและหน้าย่อยก่อน ไม่งั้นงบหรือรายการที่กำลังแก้อาจบันทึกผิดเดือน
+function canReloadNow() {
+  return Boolean(api) && els.month.isConnected && !activeSubPage
+    && !document.getElementById('app').classList.contains('bills-page') && !document.querySelector('dialog[open]');
+}
+
+// ข้ามเที่ยงคืนในเดือนเดิม การ์ดวันนี้ค้างเป็นของเมื่อวาน จึงโหลดใหม่ (ข้ามเดือนให้ monthRollover จัดการ)
+function checkDayRollover() {
+  if (monthRollover.check()) return;
+  if (canReloadNow() && isTodayStale(lastToday, new Date())) void loadMonth();
+}
+
 const monthRollover = createMonthRollover({
-  // เทสต์โหลดโมดูลซ้ำบน document เดียวกัน รอบเก่าที่ช่องเดือนหลุดจาก DOM แล้วต้องไม่ทำอะไร
-  // รอปิดแผ่นแก้ไขและหน้าย่อยก่อน ไม่งั้นงบหรือรายการที่กำลังแก้อาจบันทึกผิดเดือน
-  canSwitch: () => Boolean(api) && els.month.isConnected && !activeSubPage
-    && !document.getElementById('app').classList.contains('bills-page') && !document.querySelector('dialog[open]'),
+  canSwitch: canReloadNow,
   onRollover: (month) => {
     els.month.value = month;
     void loadMonth({ reset: true });
@@ -2091,11 +2256,11 @@ const monthRollover = createMonthRollover({
 });
 
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') monthRollover.check();
+  if (document.visibilityState === 'visible') checkDayRollover();
 });
 // event close ของ dialog ไม่ bubble จึงต้องฟังแบบ capture
 document.addEventListener('close', () => {
-  monthRollover.check();
+  checkDayRollover();
   flushLanguageReload();
 }, true);
 
@@ -2131,7 +2296,7 @@ const budgetBulkPanel = createBudgetBulkPanel({
     resultClose: els.budgetBulkResultClose,
   },
   setBudget: (categoryId, body) => api.setBudget(categoryId, body),
-  onSaved: () => loadBudgets(),
+  onSaved: () => loadMonth(),
   onDone: ({ savedCount }) => {
     backFromSubPage();
     budgetsAllPanel.setSuccess(t(getLang(), `web.budget.bulkSaved.${savedCount === 1 ? 'one' : 'other'}`, { count: savedCount }));

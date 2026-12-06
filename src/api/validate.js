@@ -281,6 +281,13 @@ function validateSettingsUpdate(body) {
     }
     value.language = body.language;
   }
+  // null ล้างงบรายวันที่ตั้งเอง ส่วนตัวเลขใช้กติกาจำนวนเงินเดียวกับรายการ
+  if (body.dailyBudget !== undefined) {
+    if (body.dailyBudget !== null && !isValidAmount(body.dailyBudget)) {
+      return { ok: false, error: 'Invalid dailyBudget' };
+    }
+    value.dailyBudget = body.dailyBudget;
+  }
   if (Object.keys(value).length === 0) {
     return { ok: false, error: 'Invalid body' };
   }

@@ -288,18 +288,18 @@ describe('LIFF wallets on entries', () => {
     expect(bodies[0].body).not.toHaveProperty('walletId');
   });
 
-  it('filters the list by wallet and clears the filter', async () => {
+  it('filters the list by wallet and shows all again', async () => {
     await bootWith([CASH, CARD]);
 
     expect(byId('filter-wallet').hidden).toBe(false);
+    expect(byId('filter-wallet').closest('.filter-chip').hidden).toBe(false);
     expect([...byId('filter-wallet').options].map((option) => option.textContent)).toEqual(['ทุกกระเป๋า', 'เงินสด', 'บัตรเครดิต']);
     byId('filter-wallet').value = 'w-card';
     byId('filter-wallet').dispatchEvent(new Event('input'));
     expect(visibleIds()).toEqual(['t2']);
-    expect(byId('filter-clear').hidden).toBe(false);
 
-    byId('filter-clear').click();
-    expect(byId('filter-wallet').value).toBe('');
+    byId('filter-wallet').value = '';
+    byId('filter-wallet').dispatchEvent(new Event('input'));
     expect(visibleIds()).toHaveLength(3);
   });
 
@@ -428,7 +428,6 @@ describe('LIFF page opened from a totals card that names a wallet', () => {
     expect(byId('filter-wallet').value).toBe('w-card');
     expect(ids()).toEqual(['t2']);
     expect(byId('filter-status').textContent).toBe('พบ 1 จาก 3 รายการ รวม -40 บาท');
-    expect(byId('filter-clear').hidden).toBe(false);
   });
 
   // โหลดรอบแรกพังแล้วกดลองใหม่ ต้องยังกรองตามลิงก์ ไม่งั้นจำนวนรายการไม่ตรงกับการ์ด

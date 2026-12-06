@@ -17,6 +17,7 @@ const { createLinkToken, EXPORT_LINK_TTL_MS } = require('../export/link-token');
 const { toBangkokDateString } = require('../utils/date');
 const { lastRunOnAfterSave } = require('../recurring/schedule');
 const { monthsEndingAt, buildTrend } = require('./trend');
+const { computeToday } = require('../budgets/daily');
 
 const { UUID_PATTERN } = require('../utils/uuid');
 const MAX_RECURRING_RULES = 50;
@@ -302,12 +303,38 @@ function createApiRouter({
       res.status(400).json({ error: 'Invalid month' });
       return;
     }
-    const [{ transactions, totalCount }, categories, summary, wallets] = await Promise.all([
+    const todayDate = toBangkokDateString(now());
+    // การ์ดงบรายวันมีความหมายเฉพาะเดือนปัจจุบัน เดือนอื่นจึงไม่ query เพิ่ม
+    const isCurrentMonth = req.query.month === todayDate.slice(0, 7);
+    const monthStart = `${todayDate.slice(0, 7)}-01`;
+    const dayBefore = new Date(`${todayDate}T00:00:00Z`);
+    dayBefore.setUTCDate(dayBefore.getUTCDate() - 1);
+    const [{ transactions, totalCount }, categories, summary, wallets, todayInputs] = await Promise.all([
       repository.listTransactions(req.userId, range.from, range.to),
       repository.listCategories(req.userId),
       repository.summarizeTransactions(req.userId, range.from, range.to),
       users.loadWallets(req.userId),
+      isCurrentMonth
+        ? Promise.all([
+            repository.getBudgetStatus(req.userId, todayDate.slice(0, 7)),
+            // วันที่ 1 ไม่มี "ก่อนวันนี้" และ to < from จะเป็นช่วงที่ไม่ถูกต้อง
+            todayDate === monthStart
+              ? []
+              : repository.summarizeTransactions(req.userId, monthStart, dayBefore.toISOString().slice(0, 10)),
+            repository.summarizeTransactions(req.userId, todayDate, todayDate),
+            repository.getNotificationSettings(req.userId),
+          ]).catch((error) => {
+            // การ์ดวันนี้เป็นส่วนเสริม (เช่น migration ยังไม่รัน) พังแล้วต้องไม่ทำให้รายการและยอดรวมของเดือนล่ม
+            logger.error('Daily budget card failed', error);
+            return null;
+          })
+        : null,
     ]);
+    let today = null;
+    if (todayInputs) {
+      const [budgets, before, todayRows, settings] = todayInputs;
+      today = computeToday({ date: todayDate, budgets, before, todayRows, customLimit: settings.dailyBudget ?? null });
+    }
     const names = new Map(categories.map((category) => [category.id, category.name]));
     const walletNames = new Map(wallets.map((wallet) => [wallet.id, wallet.name]));
     const defaultWallet = wallets.find((wallet) => wallet.isDefault);
@@ -320,6 +347,7 @@ function createApiRouter({
       // ยอดรวมและกราฟใช้ summary จาก SQL จึงนับครบแม้รายการที่ส่งมาถูกตัดตาม max-rows
       summary,
       truncated: totalCount > transactions.length,
+      today,
     });
   });
 

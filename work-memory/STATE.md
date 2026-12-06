@@ -1,84 +1,57 @@
 # STATE
-Updated: 2026-11-22 (ล่าสุด: merge PR #10 i18n ไทย/อังกฤษ เข้า main แล้ว (594e3f9) nlu-eval 54/54; รอผู้ใช้ลองข้อ 20 ในแอป LINE)
-Goal: รอผู้ใช้ลองข้อ 6-19 แล้วเลือกงานถัดไป
+Updated: 2026-12-06 (ล่าสุด: ปรับการ์ดวันนี้เป็นแบบ E2 บน branch feat/daily-budget-card)
+Goal: รอผู้ใช้ลองข้อ 6-21 แล้วเลือกงานถัดไป
 
 กติกา: ทั้งไฟล์ไม่เกินประมาณ 60 บรรทัด, รายการละไม่เกิน 2 บรรทัด (รายละเอียดชี้ไปที่ไฟล์แผนหรือ commit), Done เก็บแค่ 5 รายการล่าสุด, งานที่ merge แล้วย้ายไป work-memory/archive/ และแผนไป docs/superpowers/plans/archive/ (ของเก่า: archive/STATE-2026-09-to-10.md)
 
 ## รอผู้ใช้ทำ (ตอบตามนี้เมื่อผู้ใช้ถามว่าทำถึงไหน)
-ข้อ 6-12 รายละเอียดเต็มอยู่ที่ work-memory/user-checks.md (เลขข้อตรงกัน):
+รายละเอียดเต็มของข้อ 6-21, รายการที่ยืนยันแล้ว และข้อมูลทดสอบในบัญชีผู้ใช้ อยู่ที่ work-memory/user-checks.md (เลขข้อตรงกัน):
 0. หลัง refactor (67d562f): ส่งข้อความสั้นๆ ใน LINE ดูว่าบอทยังตอบปกติ
-6. ปุ่ม วิธีใช้งาน, เสียงเฮีย, หน้าย่อยแท็บ ฉัน
-7. ปุ่มย้อนกลับของเครื่องในหน้าย่อย บน Android/iOS จริง (ไม่มีเครื่องทดสอบ ไม่ต้องรีบ)
-8. งบเฟส 1 หน้างบและดูทั้งหมด
-9. งบเฟส 2 แผ่นแก้งบ
-10. งบเฟส 3 แก้หลายหมวดพร้อมกัน
-11. แท็บออม ดีไซน์ A
-12. animation 10 ข้อ
-13. ช่องเดือนมุมขวาบนบนมือถือจริงขึ้นภาษาไทยไหม (บน Chrome Windows ขึ้น October 2026 เพราะเป็น native input) ถ้าไม่ไทยค่อยทำช่องเดือนเอง
-14. Flex ใหม่ (2026-10-28): ดูการ์ด บันทึกแล้ว (มี/ไม่มีเตือนงบ), สลิป, สรุปเดือนนี้, ถามยอด, ออม, บิล ในแอป LINE จริง ปุ่มลบ (ลบรายการนี้ หรือ ลบทั้งหมดเมื่อบันทึกหลายรายการ) อยู่ซ้าย ปุ่มเหลืองกดได้ เทียบ https://claude.ai/artifact/Ckbz2RmkZhQ5HW4x5NpgC9
-15. จัดโฟลเดอร์ (merge และ push แล้ว 4e89a1f): เช็กในเครื่องผ่านแล้ว (2026-10-30, /liff/ โหลด .mjs 36 ไฟล์ 200 ไม่มี error, ui/motion.test.mjs 404) เหลือ: (ก) ผ่าน ngrok /liff/ui/motion.test.mjs, /liff/FORMAT~1.MJS, /liff/dom-harness.mjs ขึ้น Not Found และ /liff/ui/motion.mjs ยังโหลดได้
-    (ข) ในแอป LINE: QR หน้าเพื่อนวาดขึ้น ส่งข้อความแล้วบอทตอบ; (ค) CI เขียวที่ GitHub Actions ของ 4e89a1f แล้วหลัง Render deploy เปิด /liff/ ซ้ำ
-16. เปิดเว็บใน LINE ค้างไว้ข้ามเที่ยงคืนสิ้นเดือน (หรือคืนวันที่ 31 ต.ค.) แล้วสลับกลับมา: ช่องเดือนต้องเป็นเดือนใหม่และยอดโหลดใหม่ ถ้าเปิดแผ่นแก้ไขค้างไว้ ต้องเปลี่ยนหลังปิดแผ่น
-17. สรุปรายเดือน: (ก) รัน 026 และเช็กแล้ว 2026-10-31; (ข) สร้างงานใน cron-job.org แล้ว 2026-10-31 (Test run ได้ 404 เพราะยังไม่ deploy ปกติ) ห้ามกด Test run ก่อนวันที่ 1 (ส่งสรุปเดือนก่อนหน้าที่ไม่ใช่เดือนล่าสุด) รันเองวันที่ 1 ขึ้นไปได้ การจองกันส่งซ้ำ
-    (ค) 2026-11-01 หลัง 08:00: การ์ดเข้า LINE, ปุ่มเปิดแท็บสรุปเดือนตุลาคม, History ใน cron-job.org ขึ้น 200 และ failed = 0 (pushFailed >= 1 ปกติสำหรับคนที่ไม่ใช่เพื่อนบอท)
-18. หลัง merge และ deploy NLU intents: ส่งใน LINE จริง สรุปหน่อย (เมนูสรุป), กินข้าว รูท25*x10 (50 บาท), ออมสิน 1000 (บันทึกรายจ่าย), เก็บเงินเข้าเป้า เที่ยวญี่ปุ่น 500 (ออมเข้าเป้า), ใช้ยังไง (เมนูช่วยเหลือ), งบเหลือเท่าไหร่ (ลิงก์แท็บงบ) และ กินข้าว 40+10+20 ตามด้วย รวม (การ์ด 70 บาท)
-19. หลัง deploy PR #8 (SonarQube): เปิดหน้าเว็บ LIFF ในแอป LINE แล้วเปิด dialog และแผ่นที่แก้ heading: เพื่อน, บิล, งบ (แผ่นแก้งบ, ยืนยันเลิกตั้งงบ, ผลบันทึกหลายหมวด), รายการประจำ, เป้าออม (สร้าง/แก้/รายละเอียด), ยืนยันลบ และการ์ดโปรไฟล์ ดูว่าหัวข้อขึ้นถูกและไม่มีข้อความตั้งต้นแวบให้เห็น
-20. i18n (merge PR #10 แล้ว 594e3f9, รัน 027 แล้ว): หลัง Render deploy ลองใน LINE ทั้งสองภาษา: พิมพ์ ภาษา เลือก English,
-    การ์ดบันทึก/สรุป/ถามยอด/ออม/บิล, help, เว็บแวบไทยตอนเปิดไหม, เปลี่ยนจากแท็บ ฉัน แล้วแชตเปลี่ยนตาม; nlu-eval 54/54 ผ่านแล้ว
-- ยืนยันแล้ว (ไม่ต้องทำอีก): Nielsen UX ในแอป LINE (2026-11-04), cron weekly/daily ถูกต้อง (2026-10-26), ออม/กระเป๋า/ตัวกรอง (2026-10-19), UX P1/P2 และแท็บ ฉัน (2026-10-20)
-- ข้อมูลทดสอบในบัญชีผู้ใช้: เป้า เที่ยวญี่ปุ่น (ออม 500), กระเป๋า บัตรเครดิต (ซ่อน) และ บัญชีเงินเดือนธนาคารกรุงเทพ (ซ่อน), รายการ กาแฟ 60 (บัตรเครดิต)
+6. ปุ่ม วิธีใช้งาน, เสียงเฮีย, หน้าย่อยแท็บ ฉัน; 7. ปุ่มย้อนกลับของเครื่องบน Android/iOS จริง (ไม่ต้องรีบ)
+8. งบเฟส 1 หน้างบและดูทั้งหมด; 9. งบเฟส 2 แผ่นแก้งบ; 10. งบเฟส 3 แก้หลายหมวด; 11. แท็บออม ดีไซน์ A; 12. animation 10 ข้อ
+13. ช่องเดือนบนมือถือจริงขึ้นภาษาไทยไหม; 14. Flex ใหม่ทุกการ์ดในแอป LINE; 15. จัดโฟลเดอร์ (ngrok, LINE, Render deploy)
+16. เปิดเว็บค้างข้ามเที่ยงคืนสิ้นเดือน; 17. สรุปรายเดือน (การ์ดวันที่ 1, History cron-job.org); 18. NLU intents 7 ข้อความ
+19. heading ของ dialog และแผ่นที่แก้ใน PR #8; 20. i18n ลองสองภาษาใน LINE หลัง Render deploy
+21. การ์ดวันนี้ในแท็บรายการ: รัน 028 ก่อน แล้วดูทุกสถานะ ตั้ง/ล้างงบต่อวัน และเปิดค้างข้ามเที่ยงคืน
+    รวมรายการของวันนี้บนการ์ด (แตะแก้/ลบ, ดูอีก N รายการ, focus กลับที่การ์ด)
 
 ## Next
-- [ ] SonarQube follow-up เล็กๆ (PR #8 merge แล้ว): sonar-scan.ps1 จบ exit 0 ตอน scanner ล้ม, repo mount แบบ read-write ใน container, test noLineId ใน service.test.js ไม่ assert ว่า logger.error ไม่ถูกเรียก
-    void 39 จุด: ฟังก์ชันจับ error จาก API เอง แต่มี 2 ทางที่ reject ได้เมื่อมี bug (render() ใน load ของ goals-panel/bills-panel, runEdit ตอน editing เป็น null) ยอมรับไว้
-- [ ] NLU intents: merge (63c0fbb) และ push แล้ว 2026-11-08 รอผู้ใช้ลองข้อ 18 ในแอป LINE หลัง Render deploy; nlu-eval 43 ข้อ: 42/43 สองรอบ แล้ว 43/43 สองรอบ
-    (ตกสลับกัน ออมสิน 1000, งบเหลือเท่าไหร่ = model ไม่คงที่ 100%); help ออม ยังไม่มี eval case `ออม <ชื่อ> <ยอด>` ตอนไม่มีเป้า; ความเสี่ยงที่ยอมรับ:
-    - intent ที่ไม่ใช่ record แต่มีรายการจริงจะทิ้งรายการ (prompt บังคับ items []) ผู้ใช้ไม่เห็นการ์ดบันทึก
-    - intent question ที่ไม่ใช่ถามยอด ตอบคำถาม "จดรายการอะไร"
-    - "งบอาหารใช้ไปเท่าไหร่แล้ว" กำกวมระหว่างถามยอดกับถามงบ
-    - 1.005 ปัดเป็น 1 (float); eval รันบน claude-haiku-5-5 เท่านั้น ต้องรัน eval ใหม่ก่อนเปลี่ยน CLAUDE_MODEL
-    - intent question หลังคำถามแบบ regex อาจเรียก Claude 3 ครั้ง (อาจเจอ SLOW_PROCESSING_REPLY)
-- [ ] หน้าแก้งบหลายหมวดบอกเดือน (2026-11-04): merge และ push แล้ว (554bc7f) CI ผ่าน รอผู้ใช้ดูในแอป LINE ว่าขึ้น งบเดือน MM/YYYY ตรงกับเดือนที่เลือก; npm test 2668/2668 (--testTimeout=30000)
-- [ ] สรุปรายเดือน ความเสี่ยงที่ยอมรับ: resume ตอน follow พัง (log ไว้) ผู้ใช้ไม่ได้การ์ดรายเดือนจน unfollow แล้ว follow ใหม่
-- [ ] การ์ดต้อนรับตอนเพิ่มเพื่อน (carousel 4 ใบ ภาพเต็มใบ มาสคอต): ดีไซน์รอบแรก https://claude.ai/artifact/FxKG9Xn4Qw4v6qPB9LcZPe (2026-10-31)
+- [ ] การ์ดวันนี้ใช้ไป/ใช้ได้อีก + ดีไซน์ E2 มีรายการวันนี้ (2026-12-06, branch feat/daily-budget-card รอ merge) npm test 3338 ผ่าน
+    ผู้ใช้ต้องรัน supabase/028_daily_budget.sql ก่อน deploy; spec docs/superpowers/specs/2026-12-06-today-card-e2-design.md (ต่อจาก 2026-12-05-daily-budget-card-design.md)
+- [ ] แท็บรายการ: ชิปตัวกรอง + การ์ดรายวัน + ปรับตามรีวิว UI (2026-11-29, branch feat/list-filter-menu push แล้ว 4f08d81 ยังไม่เปิด PR)
+    npm test 3254/3254 lint ผ่าน รอผู้ใช้ลองในแอป LINE; PR #12 (บันทึกผลสแกน SonarQube) เปิดอยู่ CI ผ่าน รอผู้ใช้ตัดสินเรื่อง merge
+- [ ] SonarQube follow-up เล็กๆ และ gate WARN ที่ยอมรับ: ท้ายแผน plans/archive/2026-11-21-sonarqube-minors.md
+- [ ] NLU intents: รอผู้ใช้ลองข้อ 18; ผล eval และความเสี่ยงที่ยอมรับ ท้ายแผน plans/archive/2026-11-08-nlu-intents.md
+- [ ] หน้าแก้งบหลายหมวดบอกเดือน (554bc7f push แล้ว): รอผู้ใช้ดูในแอป LINE ว่าขึ้น งบเดือน MM/YYYY ตรงกับเดือนที่เลือก
+- [ ] สรุปรายเดือน ความเสี่ยงที่ยอมรับ (resume ตอน follow, แยกคนที่ไม่ follow ไม่ได้): ท้ายแผน plans/archive/2026-10-30-monthly-summary.md
+- [ ] การ์ดต้อนรับตอนเพิ่มเพื่อน (carousel 4 ใบ มาสคอต): ดีไซน์รอบแรก https://claude.ai/artifact/FxKG9Xn4Qw4v6qPB9LcZPe (2026-10-31)
     รอผู้ใช้ปรับดีไซน์ ยังไม่วางแผนโค้ด; มาสคอตมีแค่ 192px ถ้าทำรูปจริงควรมีไฟล์ใหญ่กว่า
-- [ ] Nielsen UX หมายเหตุ (ขึ้น production และผู้ใช้ลองผ่านหมด 2026-11-04):
-    npm test ตกด้วย timeout 5 วินาทีแบบสุ่มตามภาระเครื่องและไม่ได้เกิดซ้ำทุกครั้ง ถ้าเจอให้ใช้ --testTimeout=30000
-    ตัดสินแล้ว: เว็บใช้ เฮีย, รายการที่บันทึกแล้วใช้ ลบ, เลิกทำ = ลบจริงแล้วกู้คืน (รายการจากบิลไม่มีเลิกทำ); ไม่ทำคำทักทายในโค้ด ใช้ Greeting message ของ LINE OA ตามเดิม (ผู้ใช้เลือก)
-- [ ] ถ้าจะไม่ส่งสรุปรายเดือนให้คนที่ไม่ follow: ต้องมีวิธีรู้ว่าใคร follow (ตอนนี้แยกไม่ได้)
-    ยอมรับไว้ก่อน 2026-10-31: ไม่ใช่เพื่อนแต่ flag true (ไม่เคยเพิ่ม/unfollow ก่อน 026) = pushFailed เดือนละครั้ง; unfollow ซ้ำมาช้ากว่า follow = flag false ไม่ได้การ์ด ไม่นับ pushFailed จน follow ใหม่
-- [ ] แผนต่อไปที่ยังไม่ได้เขียน: แยก public/liff/app.mjs (โฟลเดอร์ฟีเจอร์พร้อมแล้ว ส่วนที่แยกออกให้วางในโฟลเดอร์ฟีเจอร์ที่ตรงกัน) และความเสถียร/ความปลอดภัย (ท้ายแผน plans/archive/2026-10-25-code-organization.md)
-- [ ] P3 ที่เหลือใน work-memory/p3-audit.md: ข้อ 2, 8, 10, 12 (ข้อ 9 ทำเฉพาะฟอร์มเดี่ยว; ข้อ 11 ตัดสินและทำแล้ว)
-- [ ] ปักไว้จากรีวิวท้ายสุด: restoreDeleted ไม่มี finally รอบ refresh ถ้า refresh โยน error แถบ กำลังกู้คืน... ค้าง (app.mjs:827-828); h1 มีกรอบเหลืองเมื่อใช้ keyboard (style.css:373)
+- [ ] แผนต่อไปที่ยังไม่ได้เขียน: แยก public/liff/app.mjs และ src/chat/bot.test.js เป็นไฟล์ย่อยตามฟีเจอร์ (ลด token ตอนอ่าน)
+    และความเสถียร/ความปลอดภัย (ท้ายแผน plans/archive/2026-10-25-code-organization.md)
+- [ ] P3 ที่เหลือใน work-memory/p3-audit.md: ข้อ 2, 8, 10, 12
+- [ ] ปักไว้จากรีวิวท้ายสุด: restoreDeleted ไม่มี finally รอบ refresh ถ้า refresh โยน error แถบ กำลังกู้คืน... ค้าง; h1 มีกรอบเหลืองเมื่อใช้ keyboard (style.css)
 - [ ] LIFF ต่อยอด: แบนเนอร์ยังบอกลองใหม่หลังแถบเลิกทำหมดเวลา, focus ตอนเลิกทำล้มเหลว, contrast ของ focus ring บนแถบเข้ม
     .nowrap spans อาจไม่จำเป็นแล้ว, เลื่อนกลับบนสุดตอนลองใหม่ในแท็บที่ไม่ใช่เดือน
 - [ ] เทสต์ต่อยอด: ลบจากตัวแก้ไขตอบ 404/500 ตอนมีแถบ, เทสต์ 409 ตรวจว่ามี POST, เทสต์ network ล่ม
     setItem โยน error, คำใบ้ตอนตัวกรองไม่เหลือแถว
 - [ ] รอผู้ใช้ตัดสิน (งบ): เก็บข้อความ "งบมีผลตั้งแต่เดือน… (ไม่กระทบเดือนก่อนหน้า)" ไว้หน้าหลักไหม (แผนถอดออก เหลือในแผ่นแก้งบเฟส 2)
-- [ ] minor: gate WARN "no unit test" ของ src/db/errors.js และ src/chat/{replies,support,slip,postback,text}.js ยอมรับ
 
 ## ตัดสินแล้ว ไม่ทำ
-- /liff ใช้ denylist (`LIFF_TEST_ONLY` ใน src/app.js) ไม่ใช่ allowlist: helper เทสต์ใหม่ใน public/liff ต้องตั้งชื่อ `*.test.mjs` หรือเพิ่มชื่อใน `LIFF_TEST_ONLY` (2026-10-30)
-- งบ: ไม่ถามยืนยันตอนออกจากหน้าแก้หลายหมวดที่ยังไม่บันทึก, เลิกตั้งงบจากหน้านั้นไม่ได้ (ใช้แผ่นแก้งบ); ปุ่มจัดการหมวดหมู่คงไว้ทั้งแท็บ งบ และแท็บ ฉัน
-- UX P1: draft ฟอร์มบิลไม่หมดอายุ, ลำดับ tip, "เมนูแชต" ใน tip, ข้อความหารบิล/กระเป๋าในช่วยเหลือ; ผู้ใช้คนเดียว SQL นับการใช้งานไม่มีความหมาย; Rich Menu ใช้แค่ `?tab=bills`
-- รอบ 1019: ตัวกรองกระเป๋าโชว์เมื่อมีกระเป๋าซ่อน (ตั้งใจ), cap race, PATCH ไปกระเป๋าซ่อน, อ่านหมวด 2 ครั้ง, normalize ชื่อเป้า NFC, เทสต์เล็กใน wa-deferred-minors
-- ตกค้าง 2026-10-12: รูปเพื่อนในรายชื่อ, สำเนา UUID_PATTERN ใน LIFF, ลำดับล็อก cancel_bill, push tag design-v1
-- ความเสี่ยงที่ยอมรับ (2026-10-01): ไม่มี rate limit ที่ endpoint cron (secret 48 ตัว), เพดาน 50 กฎแข่งกันได้, .limit(500) ไม่กันกฎที่พังถาวร, Bearer แยกตัวพิมพ์
+ย้ายไป `work-memory/LEARNED.md` หัวข้อ "ตัดสินแล้ว ไม่ทำ" (เปิดดูก่อนเสนองานใหม่ที่อาจซ้ำกับที่ตัดสินไปแล้ว)
 
 ## Done
-- [x] i18n ไทย/อังกฤษ (2026-11-22, PR #10 merge เป็น 594e3f9): users.language (027), คำสั่ง ภาษา, ตัวเลือกในแท็บ ฉัน, ชุดแปลเดียว public/liff/i18n/messages, SPEC ข้อ 16
-    npm test 3238/3238 lint ผ่าน CI ผ่าน; nlu-eval 54/54 (claude-haiku-5-5, ผู้ใช้รัน); แผนและข้อที่ปักไว้ plans/archive/2026-11-21-i18n.md
-- [x] SonarQube 61 issue + coverage (2026-11-21, PR #8 merge เป็น 592579c ที่ main): regex คำสั่งออมไม่ backtrack, void 39 จุด, heading 13 มีข้อความตั้งต้น, aria-label ที่ file input, respondFromWeb คืนค่าที่เดียว, coverage v8 (npm run test:coverage) และ scripts/sonar-scan.ps1
-    สแกนล่าสุด 2026-11-21 14:19 UTC: issue เปิด 0, A/A/A, Quality Gate OK (new coverage 87.0%, ทั้งโปรเจกต์ 92.7%); npm test 2773/2773 CI เขียว; แผน plans/2026-11-21-sonarqube-{fixes,leftovers,minors}.md
-- [x] NLU intents + นิพจน์ยอด (2026-11-08, branch feat/nlu-intents b663d7c..eb8117f ยังไม่ merge/push): Claude ตอบ intent ในครั้งเดียว ยอดคำนวณในโค้ด (amount-expression.js ไม่ใช้ eval) งบถามแล้วส่งลิงก์เว็บ ออมหลวมเข้าเป้า
-    แผน plans/2026-11-08-nlu-intents.md; npm test 2759/2759 (--testTimeout=30000) lint ผ่าน; nlu-eval (claude-haiku-5-5) 39/39 สามรอบ ไม่ต้องปรับ prompt
-- [x] Nielsen UX (2026-11-04, merge feat/nielsen-ux และ push แล้ว): ปัดลบพร้อมเลิกทำ, ข้อความเฮีย, loading animation, คอมมาในช่องยอดของฟอร์มเดี่ยว ยอดบิล งบ และคำสั่งออม (ไม่รวมส่วนแบ่งในบิล), กำลังกู้คืน...; แผน plans/archive/2026-11-04-nielsen-ux.md
-    review ทั้ง branch เสร็จ เหลือข้อที่ปักไว้ใน Next; npm test 2666/2666 (--testTimeout=30000) lint ผ่าน; ledger .superpowers/sdd/progress.md ขึ้นต้น NX
-- [x] สรุปรายเดือน (2026-10-31, merge feat/monthly-summary และ push แล้ว): push วันที่ 1 08:00 สรุปเดือนก่อน การ์ด/ข้อความชวนเดือนว่าง เฮียสำเร็จรูป 6 แบบ endpoint /internal/notifications/monthly; SQL 026; SPEC ข้อ 15
-    แผน plans/2026-10-30-monthly-summary.md; final review dragon+viper+panda+coral ผ่านหลังรอบแก้; npm test 2504/2504 lint ผ่าน
+- [x] i18n ไทย/อังกฤษ (2026-11-22, PR #10 merge เป็น 594e3f9): users.language (027), คำสั่ง ภาษา, ชุดแปลเดียว public/liff/i18n/messages, SPEC ข้อ 16
+    npm test 3238/3238 lint และ CI ผ่าน; nlu-eval 54/54; แผน plans/archive/2026-11-21-i18n.md
+- [x] SonarQube 61 issue + coverage (2026-11-21, PR #8 merge เป็น 592579c): issue เปิด 0, A/A/A, Quality Gate OK (coverage ทั้งโปรเจกต์ 92.7%)
+    แผน plans/archive/2026-11-21-sonarqube-{fixes,leftovers,minors}.md
+- [x] NLU intents + นิพจน์ยอด (2026-11-08, merge 63c0fbb): Claude ตอบ intent ในครั้งเดียว ยอดคำนวณในโค้ด (amount-expression.js ไม่ใช้ eval)
+    แผน plans/archive/2026-11-08-nlu-intents.md
+- [x] Nielsen UX (2026-11-04, merge feat/nielsen-ux): ปัดลบพร้อมเลิกทำ, ข้อความเฮีย, loading animation, คอมมาในช่องยอด; แผน plans/archive/2026-11-04-nielsen-ux.md
+- [x] สรุปรายเดือน (2026-10-31, merge 58c6d97): push วันที่ 1 08:00 endpoint /internal/notifications/monthly; SQL 026; SPEC ข้อ 15
+    แผน plans/archive/2026-10-30-monthly-summary.md
 
 ## Blocked
 - คำตอบของบอทส่งออกไปที่ LINE API โดยตรง ไม่ผ่าน ngrok จึงต้องให้ผู้ใช้ยืนยันจากแอป LINE เอง
 
 ## Learned
-ย้ายไป `work-memory/LEARNED.md` (หัวข้อ: LINE และ LIFF, Supabase และ Postgres, Express, Claude SDK, การออกแบบ, เทสต์, เครื่องมือและ workflow) เปิดอ่านเฉพาะหัวข้อที่เกี่ยวกับงาน
+ย้ายไป `work-memory/LEARNED.md` (หัวข้อ: LINE และ LIFF, Supabase และ Postgres, Express, Claude SDK, การออกแบบ, เทสต์, เครื่องมือและ workflow, ตัดสินแล้ว ไม่ทำ) เปิดอ่านเฉพาะหัวข้อที่เกี่ยวกับงาน

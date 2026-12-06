@@ -11,6 +11,22 @@ export function formatSignedBaht(item, lang = getLang()) {
   return `${item.type === 'income' ? '+' : '-'}${formatBaht(item.amount, lang)}`;
 }
 
+// ไม่ใส่ "บาท" ในแถวรายการให้ตรงกับยอดรวมรายวัน ภาษาอังกฤษคง ฿ ไว้เพราะสั้นอยู่แล้ว
+export function formatRowAmount(item, lang = getLang()) {
+  const amount = lang === 'en' ? formatBaht(item.amount, lang) : item.amount.toLocaleString('en-US', { maximumFractionDigits: 2 });
+  return `${item.type === 'income' ? '+' : '-'}${amount}`;
+}
+
+// คิดวันแบบ UTC ล้วน เขตเวลาของเครื่องจึงไม่ทำให้วันเลื่อน
+export function formatDayLabel(isoDate, today, lang = getLang()) {
+  const daysAgo = (Date.parse(today) - Date.parse(isoDate)) / 86_400_000;
+  if (daysAgo === 0) return t(lang, 'web.list.today');
+  if (daysAgo === 1) return t(lang, 'web.list.yesterday');
+  const date = new Date(isoDate);
+  const month = t(lang, `common.month.short.${date.getUTCMonth() + 1}`);
+  return `${t(lang, `web.list.weekday.${date.getUTCDay()}`)} ${date.getUTCDate()} ${month}`;
+}
+
 export function formatThaiDate(isoDate) {
   const [, month, day] = isoDate.split('-');
   return `${day}/${month}`;
