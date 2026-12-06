@@ -14,6 +14,11 @@ module.exports = [
     languageOptions: { sourceType: 'module', globals: { ...globals.node } },
   },
   {
+    // script บูตธีมรันแบบ script ธรรมดาในเบราว์เซอร์ ไม่ใช่ CommonJS ของ server
+    files: ['public/**/*.js'],
+    languageOptions: { sourceType: 'script', globals: { ...globals.browser } },
+  },
+  {
     files: ['public/**/*.mjs'],
     languageOptions: { sourceType: 'module', globals: { ...globals.browser, liff: 'readonly' } },
   },
